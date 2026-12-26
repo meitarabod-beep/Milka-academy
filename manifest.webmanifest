@@ -1,0 +1,11 @@
+{
+  "name": "Milka Academy",
+  "short_name": "Milka",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff9f5",
+  "theme_color": "#fff8f7",
+  "description": "הבית של מילקה 🐾"
+}
