@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7fa"><title>Milka Academy · המשימות שלנו</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#392c3b;background:#fff8fa}*{box-sizing:border-box}body{margin:0;padding:18px 16px 40px;max-width:760px;margin-inline:auto}.top{display:flex;align-items:center;justify-content:space-between;margin:10px 0 22px}.brand{color:#94788d;font-weight:700;font-size:14px}.back{color:#76516f;text-decoration:none;font-weight:700}.hero{background:linear-gradient(130deg,#fae4eb,#f3f0f7);border-radius:26px;padding:24px;margin-bottom:18px}.hero h1{font-size:30px;margin:0 0 6px}.muted{color:#947f91}.count{font-size:42px;font-weight:850;margin-top:10px}.panel{background:white;border:1px solid #f0e0e8;border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 4px 18px #4b244208}.status{font-size:14px;color:#866e82;min-height:22px;margin-bottom:8px}.task{display:flex;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid #f3eaf0}.task:last-child{border:0}.check{width:34px;height:34px;border-radius:11px;border:2px solid #d7bdcf;background:white;color:white;font-size:20px;font-weight:800;flex:none}.check.on{background:#9d7296;border-color:#9d7296}.details{flex:1}.details b{display:block;font-size:17px}.details small{color:#9b8798}.time{color:#94788d;font-weight:700}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:14px;padding:13px 18px;background:#76516f;color:white;font-weight:700;font-size:15px}.btn.secondary{background:#f2e8ef;color:#76516f}.error{color:#a43d56}.foot{font-size:12px;color:#a18d9d;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">🐾 MILKA ACADEMY · מערכת משימות עצמאית</div><a class="back" href="./">חזרה לאקדמיה ←</a></div>
+<section class="hero"><div class="muted">היום שלנו</div><h1>המשימות של מילקה 💗</h1><div class="muted">מקור נתונים יחיד · שמירה ישירה בענן</div><div class="count" id="count">טוען…</div></section>
+<section class="panel"><div class="status" id="status">מתחברים לענן…</div><div id="list"></div></section>
+<section class="panel"><div class="actions"><button class="btn" id="refresh">רענון מהענן</button><button class="btn secondary" id="retry">בדיקת חיבור</button></div></section>
+<div class="foot">השינויים נשמרים בנפרד משאר נתוני Milka Academy.</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL='https://iwxlyjrbufpyorgujayq.supabase.co';
+const SUPABASE_KEY='sb_publishable_r5tJv0FwOgSSzfjmtg5ryw_43qTQFlZ';
+const tasks=[['08:30','ארוחת בוקר','🥣'],['09:00','צרכים על הפד','🌸'],['11:00','משחק ואימון קצר','🧸'],['14:30','ארוחת צהריים','🥣'],['17:00','זמן מנוחה וחיבוקים','💤'],['20:00','ארוחת ערב','🥣'],['21:00','רגיעה לפני השינה','🌙']];
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let state={},session=null,revision=0,remoteStamp=0,pending=0,queue=Promise.resolve(),channel=null,readInFlight=null;
+const $=id=>document.getElementById(id);
+function count(){const n=tasks.reduce((a,_,i)=>a+(state[i]===true?1:0),0);$('count').textContent=n+'/'+tasks.length+' הושלמו'}
+function render(){count();$('list').innerHTML=tasks.map((t,i)=>'<div class="task"><button class="check '+(state[i]?'on':'')+'" aria-label="סימון '+t[1]+'" data-i="'+i+'">'+(state[i]?'✓':'')+'</button><div class="details"><b>'+t[1]+'</b><small>'+t[2]+'</small></div><div class="time">'+t[0]+'</div></div>').join('')}
+function status(s,error=false){$('status').textContent=s;$('status').className='status'+(error?' error':'')}
+async function getSession(){const {data,error}=await client.auth.getSession();if(error)throw error;session=data.session;if(!session){status('אין התחברות פעילה. פתחו תחילה את האקדמיה והתחברו לחשבון.',true);return false}return true}
+async function readCloud(){if(!session||pending)return;const myRev=revision;const {data,error}=await client.from('milka_task_state').select('id,data,updated_at').eq('id','main').single();if(error)throw error;if(pending||myRev!==revision||!data)return;const stamp=Date.parse(data.updated_at||0)||0;if(stamp<remoteStamp)return;remoteStamp=stamp;state=data.data||{};render();status('מחובר · הנתונים נטענו מהענן 💗')}
+function refresh(){if(readInFlight)return readInFlight;readInFlight=queue.catch(()=>{}).then(()=>readCloud()).catch(e=>status('שגיאה בטעינה: '+e.message,true)).finally(()=>{readInFlight=null});return readInFlight}
+async function save(next){const snapshot=JSON.parse(JSON.stringify(next));const myRev=++revision;state=snapshot;render();pending++;status('שומר לענן…');const job=queue.catch(()=>{}).then(async()=>{if(!session)throw new Error('אין התחברות פעילה');const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw new Error(userError?.message||'לא מחוברים');const {data,error}=await client.from('milka_task_state').upsert({id:'main',data:snapshot,updated_by:user.id}).select('id,data,updated_at').single();if(error)throw error;if(myRev===revision){remoteStamp=Date.parse(data.updated_at||0)||remoteStamp;status('נשמר בענן בהצלחה 💗')}return true});queue=job;try{await job}catch(e){status('השמירה נכשלה: '+e.message,true)}finally{pending=Math.max(0,pending-1)}}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const next={...state};const i=Number(b.dataset.i);next[i]=!next[i];save(next)});
+$('refresh').addEventListener('click',()=>refresh());
+$('retry').addEventListener('click',async()=>{try{await getSession();await refresh()}catch(e){status('שגיאת חיבור: '+e.message,true)}});
+async function start(){try{if(!await getSession())return;await refresh();channel=client.channel('milka-task-screen-v1').on('postgres_changes',{event:'*',schema:'public',table:'milka_task_state'},payload=>{if(pending||!payload.new)return;const stamp=Date.parse(payload.new.updated_at||0)||0;if(stamp<remoteStamp)return;remoteStamp=stamp;state=payload.new.data||{};render();status('עודכן בזמן אמת 💗')}).subscribe(st=>{if(st==='SUBSCRIBED')status('מחובר · סנכרון חי פעיל 💗');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('החיבור החי מתחדש; בדיקה אוטומטית פעילה.')});setInterval(()=>{if(document.visibilityState==='visible'&&!pending)refresh()},5000)}catch(e){status('שגיאה: '+e.message,true)}}
+start();
+</script>
+</body></html>
