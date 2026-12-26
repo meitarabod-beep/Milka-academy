@@ -88,6 +88,8 @@ async function deletePhoto(path){if(!confirm('למחוק את התמונה מה�
 const MILKA_URL='https://iwxlyjrbufpyorgujayq.supabase.co';
 const MILKA_KEY='sb_publishable_r5tJv0FwOgSSzfjmtg5ryw_43qTQFlZ';
 const MILKA_ALLOWED=['meitarabod@gmail.com','barcohen798@gmail.com'];
+const milkaTaskBus=('BroadcastChannel' in window)?new BroadcastChannel('milka-task-sync'):null;
+function acceptLocalTaskState(value){if(!value||typeof value!=='object')return;done=value;localStorage.setItem('milkaDone',JSON.stringify(value));renderTasks()}
 let milkaDb=null,milkaReady=false,milkaChannel=null,milkaTaskChannel=null,milkaStartPromise=null,milkaRefreshPromise=null,milkaTaskPollPromise=null,milkaTaskWriteQueue=Promise.resolve(),milkaTaskRevision=0,milkaTaskRemoteVersion=0,milkaTaskPending=0;
 const milkaVersions={},milkaPending={},milkaWriteQueues={},milkaRevisions={};
 const MILKA_KEYS=['milkaJournal','milkaHealth','milkaMemories'];
@@ -175,6 +177,7 @@ async function milkaForceSync(){
  }catch(e){msg.textContent='שגיאת סנכרון: '+e.message;msg.className='note sync-warn'}
 }
 async function milkaInit(){if(!window.supabase){document.getElementById('authMsg').textContent='שירות ההתחברות לא נטען. בדקו חיבור לאינטרנט.';return}milkaDb=window.supabase.createClient(MILKA_URL,MILKA_KEY);const {data:{session}}=await milkaDb.auth.getSession();await milkaStart(session?.user||null);milkaDb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN')setTimeout(()=>milkaStart(session.user),0);if(event==='SIGNED_OUT'){milkaReady=false;if(milkaChannel){milkaDb.removeChannel(milkaChannel);milkaChannel=null}if(milkaTaskChannel){milkaDb.removeChannel(milkaTaskChannel);milkaTaskChannel=null}milkaStatus(null)}})}
+if(milkaTaskBus)milkaTaskBus.onmessage=e=>{if(e.data?.type==='task-state')acceptLocalTaskState(e.data.data)};window.addEventListener('storage',e=>{if(e.key==='milkaDone'&&e.newValue){try{acceptLocalTaskState(JSON.parse(e.newValue))}catch(_){}}});
 milkaInit();
 window.addEventListener('focus',()=>milkaRefresh());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')milkaRefresh()});setInterval(milkaPollTaskState,10000);setInterval(()=>{if(document.visibilityState==='visible')milkaRefresh()},15000);
 document.getElementById('todayDate').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});renderTasks();
