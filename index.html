@@ -28,6 +28,10 @@
 <div class="grid"><div class="card"><div class="muted">משימות שהושלמו</div><div class="metric" id="progress">0/5</div><div class="muted">כל הכבוד על ההתמדה</div></div><div class="card"><div class="muted">רצף אימונים</div><div class="metric">🐾 1</div><div class="muted">מתחילים לבנות הרגלים</div></div></div>
 <div class="section"><h3>סדר היום</h3><span class="pill">3 ארוחות ביום</span></div>
 <div class="card" id="tasks"></div>
+<div class="card" style="margin-top:10px;text-align:center">
+<button class="primary" style="width:100%" onclick="saveTasksNow()">💾 שמירת המשימות</button>
+<div id="taskSaveMsg" class="note" style="margin-top:7px">אפשר לשמור ידנית את סימוני המשימות לענן.</div>
+</div>
 <div class="section"><h3>האלבום של מילקה 📸</h3><span>הרגעים שלנו</span></div><div class="card"><p class="note">כל התמונות הכי מתוקות של מילקה במקום אחד.</p><button class="primary" onclick="switchTab('album')">פתיחת האלבום</button></div>
 <div class="section"><h3>המשימה הקטנה שלנו</h3><span>אימון חיובי</span></div>
 <div class="card"><div style="font-size:26px">🎓</div><strong>לומדים את השם שלנו</strong><p class="note">אמרו ״מילקה״ בקול שמח. כשהיא מסתכלת אליכם — סמנו במילה טובה ותנו חטיף קטן.</p><button class="primary" onclick="switchTab('academy')">לכל שיעורי האקדמיה</button></div>
@@ -45,6 +49,7 @@ const defaults=[['08:30','ארוחת בוקר','🥣'],['09:00','צרכים על
 const lessons=[['🐾','לומדים את השם','ליצור קשר עין כשהיא שומעת ״מילקה״'],['🪑','שבי','ללמד ישיבה בעזרת חטיף וחיזוק'],['🦴','נשיכות עדינות','להעביר נשיכה לצעצוע מתאים'],['🚽','צרכים על הפד','לתגמל מיד כשהיא מצליחה'],['🏡','עצמאות במתחם','לבנות זמן רגוע בהדרגה'],['🤲','התרגלות למגע','לגעת בעדינות ולתגמל'],['🎾','בואי אליי','לתרגל קריאה שמחה ממרחק קצר'],['🧘','רוגע במקום','לתגמל רגעים של רגיעה'],['🛑','עזבי','להחליף בעדינות בחפץ מותר'],['🪮','הברשה וטיפוח','מפגשים קצרים ונעימים']];
 let done=JSON.parse(localStorage.getItem('milkaDone')||'{}');
 function renderTasks(){let html=defaults.map((t,i)=>{let d=!!done[i];return '<div class="task"><button class="check '+(d?'done':'')+'" onclick="toggleTask('+i+')">'+(d?'✓':'')+'</button><div><strong>'+t[1]+'</strong><small>'+t[2]+'</small></div><span class="time">'+t[0]+'</span></div>'}).join('');document.getElementById('tasks').innerHTML=html;let n=Object.values(done).filter(Boolean).length;document.getElementById('progress').textContent=n+'/'+defaults.length}
+async function saveTasksNow(){const msg=document.getElementById('taskSaveMsg');if(!milkaDb){msg.textContent='שירות הסנכרון עדיין נטען.';return}const {data:{user}}=await milkaDb.auth.getUser();if(!user){msg.textContent='יש להתחבר לפני שמירת המשימות.';return}msg.textContent='שומר לענן...';const {error}=await milkaDb.from('family_data').upsert({id:'milkaDone',data:done,updated_at:new Date().toISOString(),updated_by:user.id});if(error){msg.textContent='השמירה נכשלה: '+error.message;return}msg.textContent='המשימות נשמרו בענן בהצלחה 💗';}
 function toggleTask(i){done[i]=!done[i];localStorage.setItem('milkaDone',JSON.stringify(done));milkaSave('milkaDone',done);renderTasks()}
 function switchTab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo(0,0);if(id==='journal')renderEntries();if(id==='health')renderHealth();if(id==='memories')renderMemories();if(id==='album')renderAlbum()}
 document.getElementById('lessons').innerHTML=lessons.map(l=>'<div class="card lesson"><div class="emoji">'+l[0]+'</div><div><strong>'+l[1]+'</strong><div class="muted">'+l[2]+'</div></div></div>').join('');
