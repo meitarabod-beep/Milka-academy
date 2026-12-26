@@ -92,7 +92,7 @@ async function deletePhoto(path){if(!confirm('למחוק את התמונה מה�
 const MILKA_URL='https://iwxlyjrbufpyorgujayq.supabase.co';
 const MILKA_KEY='sb_publishable_r5tJv0FwOgSSzfjmtg5ryw_43qTQFlZ';
 const MILKA_ALLOWED=['meitarabod@gmail.com','barcohen798@gmail.com'];
-let milkaDb=null,milkaReady=false,milkaChannel=null,milkaStartPromise=null,milkaRefreshPromise=null;
+let milkaDb=null,milkaReady=false,milkaChannel=null,milkaStartPromise=null,milkaRefreshPromise=null,milkaTaskPollPromise=null;
 const milkaVersions={},milkaPending={},milkaWriteQueues={},milkaRevisions={};
 const MILKA_KEYS=['milkaDone','milkaJournal','milkaHealth','milkaMemories'];
 function milkaStatus(user){document.getElementById('authControls').style.display=user?'none':'block';document.getElementById('authLogout').style.display=user?'inline-block':'none';document.getElementById('authMsg').textContent=user?'מחוברים כ־'+user.email+' · הנתונים משותפים לשניכם 💗':'מתחברים כדי לסנכרן את מילקה בין הטלפונים.'}
