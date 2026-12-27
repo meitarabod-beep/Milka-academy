@@ -31,7 +31,7 @@ const W=960,H=540,ground=438;
 let running=false,paused=false,raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,record=+(localStorage.getItem('milkaPamplonaBest')||0),jumpY=0,vy=0,onGround=true,gap=205,inv=0;
 const keys={left:false,right:false};let obstacles=[],treats=[];
 // Temporarily disable the transparent/invalid external cutout; render the in-canvas Milka character instead.
-const dogReady=false;
+const dogImg=new Image();let dogReady=false;dogImg.onload=()=>{dogReady=true;draw()};dogImg.onerror=()=>{dogReady=false;draw()};dogImg.src='./milka-real.webp?v=2';
 function fit(){const r=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
 function ui(){$('life').textContent='♥ '+lives;$('bone').textContent=bones;$('points').textContent=score;$('record').textContent=record}
 function reset(){world=0;score=0;bones=0;lives=3;jumpY=0;vy=0;onGround=true;gap=205;inv=0;time=0;obstacles=Array.from({length:18},(_,i)=>({x:850+i*430+(i%3)*70,hit:false}));treats=Array.from({length:18},(_,i)=>({x:1040+i*430,y:315+(i%3)*22,got:false}));ui()}
@@ -39,23 +39,21 @@ function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
 function path(points,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}
 function background(){
- const sky=ctx.createLinearGradient(0,0,0,300);sky.addColorStop(0,'#91c4d1');sky.addColorStop(1,'#d4e1d9');rect(0,0,W,H,'#c9a77e');rect(0,0,W,255,sky);
- // stadium tiers
- rect(0,0,W,220,'#a92331');
- for(let row=0;row<5;row++){const y=18+row*39;rect(0,y+28,W,6,row%2?'#f1dfc9':'#6e2529');
-  for(let i=-2;i<55;i++){const x=((i*19-world*(.04+row*.012))%1000+1000)%1000-20;const skin=['#d4a17e','#edc7a6','#a66e51','#e5b99a'][Math.abs(i*7+row*3)%4],shirt=['#eee7da','#293239','#bd343b','#d0b17e','#647a7b','#f7eee0'][Math.abs(i*11+row*5)%6];
-   ellipse(x,y+7,4.5,5.5,skin);rect(x-5,y+12,10,13,shirt);
-   if((i+row)%6===0){ctx.strokeStyle=shirt;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-4,y+14);ctx.lineTo(x-8,y+2);ctx.moveTo(x+4,y+14);ctx.lineTo(x+8,y+1);ctx.stroke()}
-  }
- }
- // red arena wall and rails
- rect(0,218,W,13,'#a51f2a');rect(0,232,W,6,'#f4e6d3');rect(0,239,W,14,'#b32732');
- for(let x=0;x<W;x+=115){rect(x,218,4,35,'#eee0cc')}
- // sandy floor with subtle grain
- rect(0,255,W,285,'#c9a980');rect(0,ground,W,7,'#a77a50');
- for(let i=0;i<90;i++){const x=((i*137-world*.7)%1000+1000)%1000,y=270+(i*47)%250;ellipse(x,y,1.4,1,'#b18f68')}
- // stadium flags
- for(let i=0;i<9;i++){let x=((i*137-world*.22)%1100+1100)%1100-40;rect(x,0,5,45,'#e8dfd2');path([[x+5,5],[x+36,12],[x+5,24]],i%2?'#a82632':'#f3e7d6')}
+ // Bright, layered Pamplona street in the playful Friv side-scroller style.
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#75c9e7');sky.addColorStop(.62,'#c6e5d2');sky.addColorStop(1,'#e6c58e');rect(0,0,W,H,sky);
+ // distant rooftops and warm Spanish facades
+ for(let i=0;i<9;i++){const x=((i*145-world*.12)%1250+1250)%1250-130;const hh=100+(i%4)*25;rect(x,175-hh,128,hh+90,['#e9a36f','#f1c17e','#d77d63','#e7d2a0'][i%4]);rect(x+8,188-hh,112,8,'#a85b4a');for(let j=0;j<3;j++){rect(x+18+j*34,205-hh,18,31,'#4e7880');rect(x+16+j*34,202-hh,22,4,'#fff0d3')}}
+ // overhead bunting
+ for(let i=0;i<13;i++){const x=((i*94-world*.32)%1100+1100)%1100-60;rect(x,0,3,44,'#fff0d7');path([[x+2,42],[x+38,52],[x+2,64]],i%2?'#e64f45':'#f5d36c')}
+ // spectator stands, colorful but simplified and readable
+ rect(0,220,W,68,'#a63d42');rect(0,282,W,8,'#f7e6c8');
+ for(let row=0;row<3;row++){for(let i=0;i<48;i++){const x=((i*23-world*(.18+row*.04))%1050+1050)%1050-30,y=225+row*20;ellipse(x,y,5,6,['#f3c9a0','#a96e4c','#e9b18c'][i%3]);rect(x-5,y+5,10,11,['#e8e2cc','#314b59','#d54c48','#e2b65e'][((i+row)%4)])}}
+ rect(0,292,W,7,'#fff0d8');
+ // cobblestone road
+ rect(0,299,W,241,'#d8b47f');rect(0,ground,W,8,'#9c704c');
+ for(let y=320;y<540;y+=34){for(let x=-40;x<1000;x+=75){const xx=((x-world*.55)%1100+1100)%1100-50;ctx.strokeStyle='#c29a6d';ctx.lineWidth=2;ctx.strokeRect(xx+(y%2)*35,y,68,28)}}
+ // side shadows and little dust motes
+ for(let i=0;i<35;i++){const x=((i*71-world*.7)%1000+1000)%1000;ellipse(x,315+(i*37)%190,1.5,1,'#b38b63')}
 }
 function barrier(x){ellipse(x+7,ground+4,56,8,'#735c44');rect(x-48,ground-79,96,13,'#67432e');rect(x-48,ground-54,96,13,'#67432e');rect(x-48,ground-29,96,13,'#67432e');rect(x-43,ground-84,8,90,'#493126');rect(x+35,ground-84,8,90,'#493126');for(let j=0;j<3;j++){rect(x-44,ground-77+j*25,88,3,'#a17a54')}}
 function drawBull(x,y){ctx.save();ctx.translate(x,y); // galloping dark bull, facing right
@@ -72,27 +70,14 @@ function drawBull(x,y){ctx.save();ctx.translate(x,y); // galloping dark bull, fa
  ellipse(54,-91,5,6,'#e8d6bc');ellipse(74,-76,4,4,'#f5eee2');ellipse(75,-76,2,3,'#171312');
  ctx.restore()}
 function drawDog(x,y){
- const run=running&&!paused&&keys.right, phase=time*(run?14:3);
- const bob=run?Math.abs(Math.sin(phase))*5:Math.sin(phase)*1.5;
+ const run=running&&!paused&&keys.right,phase=time*(run?15:3.5),bob=run?Math.abs(Math.sin(phase))*5:Math.sin(phase)*1.2;
+ const w=150,h=116;
+ // soft ground shadow
+ ellipse(x,y+3,42,7,'#79583d66');
  ctx.save();ctx.translate(x,y-bob);
- if(inv>0&&Math.floor(time*18)%2)ctx.globalAlpha=.35;
- // Visible fluffy Shih Tzu fallback, drawn in layered fur tones.
- ellipse(0,2,43,7,'#6b5845aa');
- // tail and legs
- ctx.strokeStyle='#9b694b';ctx.lineWidth=11;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-34,-51);ctx.quadraticCurveTo(-62,-78,-48,-91);ctx.stroke();
- for(let i=0;i<4;i++){const lx=-25+i*17, swing=run?Math.sin(phase+i*Math.PI)*5:0;
-  ctx.strokeStyle='#81583f';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(lx,-22);ctx.lineTo(lx+swing,-3);ctx.stroke();
-  ellipse(lx+swing+2,-2,8,4,'#493027')}
- // fluffy body, chest and head
- ellipse(-2,-53,47,35,'#e8d5b8');ellipse(-9,-57,43,31,'#f5e8d4');
- ellipse(24,-63,31,34,'#f0dfc7');
- // brown ears and face mask
- ellipse(40,-75,16,27,'#916346');ellipse(9,-76,13,24,'#a87955');
- ellipse(27,-76,22,23,'#f1e4d1');ellipse(35,-74,12,13,'#5b4035');
- ellipse(44,-72,5,5,'#171312');ellipse(47,-66,8,5,'#39251f');
- // forehead tuft and highlights
- for(let i=0;i<5;i++)ellipse(15+i*7,-101-(i%2)*4,8,11,'#f6e9d5');
+ if(inv>0&&Math.floor(time*18)%2)ctx.globalAlpha=.4;
+ if(dogReady){ctx.drawImage(dogImg,-w/2,-h+8,w,h)}
+ else {ellipse(0,-48,38,33,'#f1dfc8');ellipse(28,-58,25,29,'#e8d4b8');ellipse(39,-62,11,20,'#75503d');ellipse(50,-56,5,5,'#211715')}
  ctx.restore();
 }
 function draw(){
