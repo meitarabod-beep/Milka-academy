@@ -28,12 +28,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.i
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),stage=$('stage');
 const W=960,H=540,ground=438;
-let running=false,paused=false,raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,record=+(localStorage.getItem('milkaPamplonaBest')||0),jumpY=0,vy=0,onGround=true,gap=300,inv=0;
+let running=false,paused=false,raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,record=+(localStorage.getItem('milkaPamplonaBest')||0),jumpY=0,vy=0,onGround=true,gap=205,inv=0;
 const keys={left:false,right:false};let obstacles=[],treats=[];
 const dogImg=new Image();dogImg.src='./milka-sprites.svg';let dogReady=false;dogImg.onload=()=>{dogReady=true;draw()};
 function fit(){const r=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
 function ui(){$('life').textContent='♥ '+lives;$('bone').textContent=bones;$('points').textContent=score;$('record').textContent=record}
-function reset(){world=0;score=0;bones=0;lives=3;jumpY=0;vy=0;onGround=true;gap=260;inv=0;time=0;obstacles=Array.from({length:18},(_,i)=>({x:850+i*430+(i%3)*70,hit:false}));treats=Array.from({length:18},(_,i)=>({x:1040+i*430,y:315+(i%3)*22,got:false}));ui()}
+function reset(){world=0;score=0;bones=0;lives=3;jumpY=0;vy=0;onGround=true;gap=205;inv=0;time=0;obstacles=Array.from({length:18},(_,i)=>({x:850+i*430+(i%3)*70,hit:false}));treats=Array.from({length:18},(_,i)=>({x:1040+i*430,y:315+(i%3)*22,got:false}));ui()}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
 function path(points,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}
@@ -87,13 +87,13 @@ function finish(win){running=false;keys.left=keys.right=false;if(score>record){r
 function hit(){if(inv>0)return;inv=1.3;lives--;if(lives<=0){finish(false)}ui()}
 function update(dt){time+=dt;inv=Math.max(0,inv-dt);
  const moving=keys.right&&!paused;
- if(moving){world+=285*dt;gap=Math.min(390,gap+34*dt);score+=Math.floor(18*dt)}
- else gap=Math.max(65,gap-19*dt);
- if(keys.left){world=Math.max(0,world-175*dt);gap=Math.max(65,gap-14*dt)}
+ if(moving){world+=285*dt;gap=Math.max(75,gap-7*dt);score+=Math.floor(18*dt)}
+ else gap=Math.max(75,gap-30*dt);
+ if(keys.left){world=Math.max(0,world-175*dt);gap=Math.max(75,gap-55*dt)}
  if(jumpY>0||!onGround){vy-=1800*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;onGround=true}}
  for(const o of obstacles){const x=o.x-world;if(!o.hit&&Math.abs(x-405)<83){if(jumpY<112){o.hit=true;hit()}else{o.hit=true;score+=50}}}
  for(const t of treats){if(!t.got&&Math.abs(t.x-world-405)<54&&Math.abs(t.y-(ground-jumpY-80))<115){t.got=true;bones++;score+=100}}
- if(gap<=56)finish(false);if(world>obstacles[obstacles.length-1].x+600)finish(true);ui()
+ if(gap<=75)finish(false);if(world>obstacles[obstacles.length-1].x+600)finish(true);ui()
 }
 function loop(now){if(!running||paused)return;const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();raf=requestAnimationFrame(loop)}
 function start(){reset();running=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();raf=requestAnimationFrame(loop)}
