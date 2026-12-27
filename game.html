@@ -38,7 +38,7 @@ const world=new THREE.Group();scene.add(world);const distant=new THREE.Group();s
 function ball(p,r,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function tube(p,points,r,m){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,24,r,8,false),m);o.castShadow=true;p.add(o);return o}
 function makeMilka(){
-const d=new THREE.Group();
+const d=new THREE.Group();world.add(d);
 d.position.set(2,.08,.35);
 const fallback=new THREE.Group();d.add(fallback);
 const fur=mat(0xffefd9,.98),cream=mat(0xfff8ed,.98),brown=mat(0x80553f,.95),dark=mat(0x241a18,.25),pink=mat(0xe98eaa,.45);
