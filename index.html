@@ -17,7 +17,12 @@
 <div id="authMsg" class="note">מתחברים כדי לסנכרן את מילקה בין הטלפונים.</div><button class="primary" style="margin-top:8px" onclick="milkaForceSync()">רענון סנכרון עכשיו</button>
 <div id="authControls" style="display:flex;gap:8px;margin-top:10px">
 <select id="authEmail" class="field" style="margin:0;min-width:0"><option value="">בחירת משתמש</option><option value="meitarabod@gmail.com">מיתר</option><option value="barcohen798@gmail.com">בר</option></select>
-<button class="primary" onclick="milkaLogin()">התחברות</button>
+<button class="primary" onclick="milkaLogin()">שליחת קוד למייל</button>
+</div>
+<div id="otpControls" style="display:none;gap:8px;margin-top:10px;flex-direction:column">
+<input id="authOtp" class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="קוד בן 6 ספרות מהמייל" style="text-align:center;letter-spacing:8px;font-size:22px">
+<button class="primary" onclick="milkaVerifyOtp()">אימות והתחברות</button>
+<button class="secondary" onclick="milkaResendOtp()">שליחת קוד חדש</button>
 </div>
 <button id="authLogout" class="primary" style="display:none;margin-top:8px" onclick="milkaLogout()">התנתקות</button>
 </section>
@@ -137,7 +142,44 @@ let milkaDb=null,milkaReady=false,milkaChannel=null,milkaTaskChannel=null,milkaS
 const milkaVersions={},milkaPending={},milkaWriteQueues={},milkaRevisions={};
 const MILKA_KEYS=['milkaJournal','milkaHealth','milkaMemories','milkaModules'];
 function milkaStatus(user){document.getElementById('authControls').style.display=user?'none':'block';document.getElementById('authLogout').style.display=user?'inline-block':'none';document.getElementById('authMsg').textContent=user?'מחוברים כ־'+user.email+' · הנתונים משותפים לשניכם 💗':'מתחברים כדי לסנכרן את מילקה בין הטלפונים.'}
-let milkaLoginBusy=false;async function milkaLogin(){if(milkaLoginBusy)return;const email=document.getElementById('authEmail').value.trim().toLowerCase(),msg=document.getElementById('authMsg');if(!MILKA_ALLOWED.includes(email)){msg.textContent='בחרו משתמש מהרשימה.';return}milkaLoginBusy=true;const btn=document.querySelector('#authControls button');if(btn){btn.disabled=true;btn.textContent='שולחים…'}msg.textContent='שולחים קישור התחברות. בקשו קישור פעם אחת בלבד והמתינו למייל.';try{const {error}=await milkaDb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0],shouldCreateUser:false}});if(error){msg.textContent=/rate limit|email rate/i.test(error.message)?'שירות המייל הגביל זמנית שליחת קישורים. אין טעם ללחוץ שוב; יש להמתין לאיפוס המגבלה או להגדיר SMTP חיצוני.':'לא ניתן לשלוח קישור: '+error.message;return}msg.textContent='קישור התחברות נשלח אל '+email+'. פתחו אותו באותו מכשיר.';document.getElementById('authControls').style.display='none'}finally{milkaLoginBusy=false;if(btn){btn.disabled=false;btn.textContent='התחברות'}}}async function milkaLogout(){milkaReady=false;if(milkaChannel){await milkaDb.removeChannel(milkaChannel);milkaChannel=null}await milkaDb.auth.signOut();milkaStatus(null)}
+let milkaLoginBusy=false;let milkaOtpEmail='';
+function milkaAuthMessage(t){document.getElementById('authMsg').textContent=t}
+async function milkaLogin(){
+ if(milkaLoginBusy)return;
+ const email=document.getElementById('authEmail').value.trim().toLowerCase();
+ if(!MILKA_ALLOWED.includes(email)){milkaAuthMessage('בחרו משתמש מהרשימה.');return}
+ if(!milkaDb){milkaAuthMessage('שירות ההתחברות עדיין נטען.');return}
+ milkaLoginBusy=true;const btn=document.querySelector('#authControls button');if(btn){btn.disabled=true;btn.textContent='שולחים קוד…'}
+ milkaAuthMessage('שולחים קוד אימות למייל…');
+ try{
+  const {error}=await milkaDb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+  if(error){milkaAuthMessage(/rate limit|email rate/i.test(error.message)?'שירות המייל הגביל זמנית שליחת קודים. יש להמתין לפני ניסיון נוסף.':'לא ניתן לשלוח קוד: '+error.message);return}
+  milkaOtpEmail=email;document.getElementById('authControls').style.display='none';document.getElementById('otpControls').style.display='flex';document.getElementById('authOtp').focus();
+  milkaAuthMessage('שלחנו קוד בן 6 ספרות אל '+email+'. הזינו אותו כאן — אין צורך לצאת מהאפליקציה.');
+ }finally{milkaLoginBusy=false;if(btn){btn.disabled=false;btn.textContent='שליחת קוד למייל'}}
+}
+async function milkaVerifyOtp(){
+ if(milkaLoginBusy)return;
+ const token=document.getElementById('authOtp').value.replace(/\D/g,'');
+ if(!milkaOtpEmail){milkaAuthMessage('בחרו משתמש ושלחו קוד חדש.');return}
+ if(!/^\d{6}$/.test(token)){milkaAuthMessage('הזינו קוד בן 6 ספרות.');return}
+ milkaLoginBusy=true;const btn=document.querySelector('#otpControls .primary');if(btn){btn.disabled=true;btn.textContent='בודקים…'}
+ milkaAuthMessage('מאמתים את הקוד…');
+ try{
+  const {data,error}=await milkaDb.auth.verifyOtp({email:milkaOtpEmail,token,type:'email'});
+  if(error){milkaAuthMessage(/expired|invalid/i.test(error.message)?'הקוד שגוי או שפג תוקפו. בקשו קוד חדש.':'האימות נכשל: '+error.message);return}
+  document.getElementById('otpControls').style.display='none';document.getElementById('authOtp').value='';milkaOtpEmail='';
+  if(data?.user)await milkaStart(data.user);
+  milkaAuthMessage('התחברתם בהצלחה 💗');
+ }finally{milkaLoginBusy=false;if(btn){btn.disabled=false;btn.textContent='אימות והתחברות'}}
+}
+async function milkaResendOtp(){
+ document.getElementById('otpControls').style.display='none';
+ document.getElementById('authControls').style.display='flex';
+ if(milkaOtpEmail)document.getElementById('authEmail').value=milkaOtpEmail;
+ await milkaLogin();
+}
+async function milkaLogout(){milkaReady=false;if(milkaChannel){await milkaDb.removeChannel(milkaChannel);milkaChannel=null}await milkaDb.auth.signOut();milkaStatus(null)}
 async function milkaSaveTasks(value){
   const snapshot=JSON.parse(JSON.stringify(value));
   const revision=++milkaTaskRevision;
