@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#fbe8ef"><title>Milka Adventure 🐾</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap');
+:root{--pink:#ee91b3;--plum:#76516f;--ink:#49364a;--cream:#fff8f3}*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff4f7,#f5eafa 55%,#eaf6f3);font-family:Heebo,Arial;color:var(--ink);min-height:100vh}.wrap{max-width:1100px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{font-weight:900;font-size:clamp(19px,4vw,30px);color:var(--plum)}.back{border:0;background:#fff;border-radius:14px;padding:10px 16px;color:var(--plum);font:800 14px Heebo;text-decoration:none;box-shadow:0 4px 15px #7b52651a}.panel{background:#fff;border:1px solid #f3dce7;border-radius:24px;padding:12px;box-shadow:0 12px 35px #79536b18}.hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px 12px}.stat{background:#fff1f5;border:1px solid #f5d7e2;border-radius:14px;padding:7px 13px;font-weight:800}.stat small{font-size:10px;color:#9c8194;display:block}.gamebox{position:relative;border-radius:18px;overflow:hidden;background:#b9e7f5;touch-action:none}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#412b4b55;padding:18px}.dialog{background:#fffafc;border:2px solid #f4c5d7;border-radius:24px;padding:22px;text-align:center;max-width:360px;width:100%;box-shadow:0 14px 45px #54334b55}.dialog h2{margin:0 0 6px;color:var(--plum);font-size:26px}.dialog p{font-size:13px;color:#8b7487;line-height:1.6}.primary{border:0;border-radius:14px;background:linear-gradient(135deg,#f08db2,#c67bc0);color:white;padding:12px 22px;font:900 16px Heebo;box-shadow:0 6px 15px #d77fa844}.controls{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 2px;gap:12px}.pad{display:flex;gap:10px}.ctrl{width:62px;height:55px;border:1px solid #efcfdd;background:#fff3f7;border-radius:17px;color:var(--plum);font-size:25px;font-weight:900;touch-action:none;box-shadow:0 4px 0 #e8cad7}.ctrl:active{transform:translateY(3px);box-shadow:0 1px 0 #e8cad7}.hint{font-size:12px;color:#947f91;text-align:center}.below{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}.mini{background:#fff;border:1px solid #f1dfe7;border-radius:17px;padding:13px;text-align:center}.mini b{display:block;font-size:21px;color:var(--plum)}.mini span{font-size:11px;color:#9b8497}@media(max-width:620px){.wrap{padding:10px}.panel{padding:8px;border-radius:18px}.below{grid-template-columns:1fr 1fr}.below .mini:last-child{grid-column:span 2}.ctrl{width:58px;height:52px}.hint{font-size:10px}}
+</style></head><body><main class="wrap">
+<header class="top"><div><div class="brand">🐾 Milka Adventure</div><div style="font-size:12px;color:#987f94">ההרפתקה של מילקה · משחק פלטפורמה</div></div><a class="back" href="./index.html">חזרה לאקדמיה ←</a></header>
+<section class="panel"><div class="hud"><div class="stat">❤️ <span id="lives">3</span><small>חיים</small></div><div class="stat">🦴 <span id="bones">0</span><small>עצמות שנאספו</small></div><div class="stat">⭐ <span id="score">0</span><small>ניקוד</small></div><div class="stat">🏆 <span id="best">0</span><small>שיא אישי</small></div><div class="stat">🌼 שלב <span id="level">1</span><small>גן הפרחים</small></div></div>
+<div class="gamebox"><canvas id="game" width="960" height="540" aria-label="משחק מילקה"></canvas><div class="overlay" id="overlay"><div class="dialog"><div style="font-size:48px">🐶🌸</div><h2 id="dialogTitle">מילקה יוצאת להרפתקה!</h2><p id="dialogText">עזרו למילקה לקפוץ מעל בולי עץ, לאסוף עצמות ולמצוא את שער הסיום. זזים עם החצים וקופצים עם רווח או הכפתור.</p><button class="primary" id="start">מתחילים לשחק!</button></div></div></div>
+<div class="controls"><div class="pad"><button class="ctrl" id="left" aria-label="שמאלה">◀</button><button class="ctrl" id="right" aria-label="ימינה">▶</button></div><div class="hint">מחשב: ← → לזוז · רווח / ↑ לקפוץ<br>בטלפון: השתמשו בכפתורים</div><button class="ctrl" id="jump" aria-label="קפיצה">🐾</button></div></section>
+<div class="below"><div class="mini"><b id="runBones">0 🦴</b><span>עצמות בהרפתקה הזו</span></div><div class="mini"><b id="runScore">0 ⭐</b><span>ניקוד נוכחי</span></div><div class="mini"><b id="best2">0 🏆</b><span>השיא שלכם</span></div></div>
+</main>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=960,H=540;
+const $=id=>document.getElementById(id);let running=false,raf=0,last=0,score=0,bones=0,lives=3,level=1,camera=0,world=0,invuln=0;
+let keys={left:false,right:false},player={x:90,y:350,vx:0,vy:0,w:76,h:72,on:false,frame:0};
+let platforms=[],collectibles=[],hazards=[],goal=0,particles=[];
+const bestKey='milkaAdventureBest';let best=Number(localStorage.getItem(bestKey)||0);$('best').textContent=best;$('best2').textContent=best+' 🏆';
+function rnd(a,b){return a+Math.random()*(b-a)}
+function build(){world=0;camera=0;player.x=90;player.y=340;player.vx=0;player.vy=0;player.on=false;platforms=[{x:0,y:450,w:540,h:90},{x:600,y:410,w:360,h:130},{x:1020,y:450,w:440,h:90},{x:1520,y:390,w:330,h:150},{x:1930,y:450,w:480,h:90},{x:2500,y:400,w:360,h:140},{x:2960,y:450,w:620,h:90},{x:3670,y:410,w:390,h:130},{x:4150,y:450,w:600,h:90}];goal=4610;collectibles=[];hazards=[];for(let x=230;x<goal-120;x+=rnd(170,245)){let p=platforms.find(p=>x>p.x+35&&x<p.x+p.w-30);if(p)collectibles.push({x,y:p.y-60-rnd(0,12),got:false,spin:rnd(0,6)})}for(const x of [720,1260,1730,2180,2730,3220,3890,4380])hazards.push({x,y:platforms.find(p=>x>=p.x&&x<p.x+p.w).y-38,w:42,h:38,hit:false})}
+function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function drawBg(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8ed6f4');g.addColorStop(.68,'#e7f7d8');g.addColorStop(1,'#fff1e4');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#fff7';for(let i=0;i<5;i++){let x=((i*245-camera*.15)%(W+160)+W+160)%(W+160)-70;ctx.beginPath();ctx.arc(x,90+i%2*35,26,0,7);ctx.arc(x+28,83+i%2*35,34,0,7);ctx.arc(x+60,95+i%2*35,24,0,7);ctx.fill()}
+for(let i=0;i<9;i++){let x=((i*150-camera*.35)%(W+100)+W+100)%(W+100)-50;ctx.fillStyle=['#79b887','#6ba77b','#8fc58d'][i%3];ctx.beginPath();ctx.arc(x,365,95,Math.PI,0);ctx.fill()}
+}
+function drawDog(x,y){ctx.save();ctx.translate(x,y);let bob=player.on?Math.sin(player.frame*12)*1.4:Math.sin(player.frame*5)*2;ctx.translate(0,bob);
+ctx.fillStyle='#6c493b';ctx.beginPath();ctx.ellipse(17,43,13,24,-.3,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#c58c5e';ctx.beginPath();ctx.ellipse(42,45,31,24,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.ellipse(43,41,28,22,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#d1a17b';ctx.beginPath();ctx.ellipse(29,58,9,9,0,0,Math.PI*2);ctx.ellipse(59,58,9,9,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#fff1dc';ctx.beginPath();ctx.ellipse(53,24,29,28,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#5b4038';ctx.beginPath();ctx.ellipse(34,19,15,23,-.25,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4a302b';ctx.beginPath();ctx.ellipse(72,22,12,24,.2,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#fff1dc';ctx.beginPath();ctx.ellipse(55,32,21,18,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#392d2b';ctx.beginPath();ctx.arc(45,26,4,0,7);ctx.arc(68,26,4,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(46,25,1.2,0,7);ctx.arc(69,25,1.2,0,7);ctx.fill();
+ctx.fillStyle='#2f2525';ctx.beginPath();ctx.moveTo(55,37);ctx.quadraticCurveTo(62,31,67,37);ctx.quadraticCurveTo(62,44,55,37);ctx.fill();
+ctx.strokeStyle='#7b5148';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(61,43);ctx.quadraticCurveTo(56,48,51,43);ctx.stroke();
+ctx.fillStyle='#f08eb4';ctx.beginPath();ctx.roundRect(38,49,29,7,3);ctx.fill();ctx.fillStyle='#fff';ctx.font='8px Heebo';ctx.fillText('MILKA',42,55);
+ctx.restore()}
+function drawBone(x,y){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(performance.now()/250+x)*.15);ctx.fillStyle='#fff8df';ctx.strokeStyle='#e6ae51';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-5);ctx.arc(-17,-8,6,0,Math.PI*2);ctx.arc(-17,3,6,0,Math.PI*2);ctx.lineTo(14,5);ctx.arc(17,8,6,0,Math.PI*2);ctx.arc(17,-3,6,0,Math.PI*2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+function draw(){drawBg();ctx.save();ctx.translate(-camera,0);
+for(const p of platforms){rounded(p.x,p.y,p.w,p.h,18,'#986c51');rounded(p.x,p.y,p.w,18,9,'#7dc66f');ctx.fillStyle='#b4e68b';for(let xx=p.x+10;xx<p.x+p.w-5;xx+=20){ctx.beginPath();ctx.ellipse(xx,p.y+2,7,4,0,Math.PI,Math.PI*2);ctx.fill()}}
+for(const c of collectibles)if(!c.got){ctx.save();ctx.translate(c.x,c.y);drawBone(0,Math.sin(performance.now()/210+c.spin)*4);ctx.restore()}
+for(const h of hazards){rounded(h.x,h.y+9,h.w,h.h-9,12,'#9d6549');ctx.fillStyle='#6c493b';ctx.beginPath();ctx.arc(h.x+12,h.y+12,10,Math.PI,0);ctx.arc(h.x+30,h.y+12,10,Math.PI,0);ctx.fill();ctx.fillStyle='#fff';ctx.font='18px Arial';ctx.fillText('!',h.x+14,h.y+30)}
+// finish gate
+rounded(goal,280,22,170,8,'#d98bb4');rounded(goal+90,280,22,170,8,'#d98bb4');rounded(goal,280,112,8,10,'#d98bb4');ctx.font='42px Arial';ctx.fillText('🏁',goal+32,270);
+drawDog(player.x,player.y);
+ctx.restore();
+for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x-camera,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+}
+function ui(){['lives','bones','score','level'].forEach(id=>$(id).textContent=({lives,bones,score,level})[id]);$('runBones').textContent=bones+' 🦴';$('runScore').textContent=score+' ⭐'}
+function collide(a,b){return a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h}
+function jump(){if(!running)return;if(player.on){player.vy=-650;player.on=false;}}
+function update(dt){if(!running)return;let dir=(keys.right?1:0)-(keys.left?1:0);player.vx=dir*285;player.x+=player.vx*dt;player.vy+=1550*dt;player.y+=player.vy*dt;player.on=false;
+for(const p of platforms){if(player.x+player.w-8>p.x&&player.x+8<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h<=p.y+30&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.on=true}}
+if(player.x<0)player.x=0;if(player.y>H+100){loseLife()}
+for(const c of collectibles)if(!c.got&&Math.abs(player.x+38-c.x)<42&&Math.abs(player.y+34-c.y)<48){c.got=true;bones++;score+=10;for(let i=0;i<9;i++)particles.push({x:c.x,y:c.y,vx:rnd(-80,80),vy:rnd(-120,30),life:35,r:rnd(2,5),color:'#ffcb5c'})}
+if(invuln<=0)for(const h of hazards)if(!h.hit&&collide({x:player.x+8,y:player.y+10,w:58,h:55},h)){h.hit=true;loseLife();break}
+if(player.x>goal){score+=100;level++;if(score>best){best=score;localStorage.setItem(bestKey,best)}$('dialogTitle').textContent='כל הכבוד למילקה! 🌟';$('dialogText').textContent='סיימתם שלב ואספתם '+bones+' עצמות. ניקוד: '+score+'. בואו נצא לעוד הרפתקה!';endGame();return}
+camera=Math.max(0,Math.min(goal-W+100,player.x-240));player.frame+=dt;invuln=Math.max(0,invuln-dt);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=250*dt;p.life--});particles=particles.filter(p=>p.life>0);ui()}
+function loseLife(){lives--;invuln=1.3;player.x=Math.max(30,player.x-110);player.y=260;player.vy=0;hazards.forEach(h=>h.hit=false);if(lives<=0){$('dialogTitle').textContent='אופס! ננסה שוב? 🐾';$('dialogText').textContent='מילקה אספה '+bones+' עצמות וצברה '+score+' נקודות. השיא שלכם: '+best+'.';endGame()}ui()}
+function endGame(){running=false;cancelAnimationFrame(raf);$('overlay').style.display='flex';$('start').textContent='משחק חדש';if(score>best){best=score;localStorage.setItem(bestKey,best)}$('best').textContent=best;$('best2').textContent=best+' 🏆'}
+function loop(t){if(!running)return;let dt=Math.min(.032,(t-last)/1000||0);last=t;update(dt);draw();raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);score=0;bones=0;lives=3;level=1;invuln=0;build();ui();$('overlay').style.display='none';$('best').textContent=best;$('best2').textContent=best+' 🏆';running=true;last=performance.now();raf=requestAnimationFrame(loop)}
+$('start').addEventListener('click',start);
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key===' ')jump()});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+function hold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);if(key==='jump')jump();else keys[key]=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>{if(key!=='jump')keys[key]=false}))}
+hold('left','left');hold('right','right');hold('jump','jump');build();draw();ui();
+})();
+</script></body></html>
