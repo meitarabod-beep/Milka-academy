@@ -79,7 +79,7 @@ for(let row=0;row<2;row++)for(let i=0;i<22;i++){const x=i*5.2-8,z=-15-row*9,h=7+
 const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,4),i%3===0?ochre:plaster);body.position.y=h/2-1;b.add(body);const r=new THREE.Mesh(new THREE.ConeGeometry(3.5,1.8,4),roof);r.position.set(0,h,0);r.rotation.y=Math.PI/4;b.add(r);
 for(let floor=0;floor<2;floor++)for(let win=0;win<3;win++){const wx=-1.45+win*1.45,wy=1.1+floor*2.1,pane=new THREE.Mesh(new THREE.BoxGeometry(.62,1.05,.09),mat(0x4d5c5b));pane.position.set(wx,wy,2.05);b.add(pane);const balcony=new THREE.Mesh(new THREE.BoxGeometry(.9,.08,.48),wood);balcony.position.set(wx,wy-.42,2.28);b.add(balcony);for(let k=0;k<4;k++){const rail=new THREE.Mesh(new THREE.BoxGeometry(.035,.38,.035),wood);rail.position.set(wx-.4+k*.26,wy-.23,2.46);b.add(rail)}}
 if(i%2===0){const flag=new THREE.Mesh(new THREE.BoxGeometry(1.1,.62,.035),new THREE.MeshStandardMaterial({color:i%4===0?0xb52f37:0xf0e6d7,side:THREE.DoubleSide}));flag.position.set(0,h*.62,2.5);b.add(flag)}
-}}
+}}}
 buildBackdrop();
 let live=false,paused=false,score=0,count=0,lives=3,best=Number(localStorage.getItem('milkaOceanRecord')||0),x=2,y=0,vy=0,speed=4.1,cam=0,t=0,last=0,invuln=0,jumpHeld=false,jumpBuffer=0,coyote=.12,groundedNow=false,sound=true,raf=0;
 const input={slow:false,fast:false};
