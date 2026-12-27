@@ -71,9 +71,16 @@ function drawBull(x,y){ctx.save();ctx.translate(x,y); // galloping dark bull, fa
  ellipse(54,-91,5,6,'#e8d6bc');ellipse(74,-76,4,4,'#f5eee2');ellipse(75,-76,2,3,'#171312');
  ctx.restore()}
 function drawDog(x,y){const w=150,h=105;
- if(dogReady){ctx.save();if(inv>0&&Math.floor(time*18)%2)ctx.globalAlpha=.35;ctx.drawImage(dogImg,x-w/2,y-h+7,w,h);ctx.restore()}
- else {ellipse(x,y-48,34,34,'#f3e7d4');ellipse(x-24,y-51,12,24,'#815740');ellipse(x+24,y-51,12,24,'#815740')}
- ellipse(x,y+2,42,7,'#6b5845aa')}
+ // A readable run cycle using the real Milka cutout: soft stride bounce and squash/stretch.
+ const runningNow=running&&!paused&&keys.right;
+ const phase=time*(runningNow?13:3.2);
+ const bob=runningNow?Math.abs(Math.sin(phase))*7:Math.sin(phase)*1.8;
+ const stretch=runningNow?1+Math.sin(phase*2)*.035:1;
+ ctx.save();ctx.translate(x,y-bob);ctx.scale(stretch,1/stretch);
+ if(inv>0&&Math.floor(time*18)%2)ctx.globalAlpha=.35;
+ if(dogReady){ctx.drawImage(dogImg,-w/2,-h+7,w,h)}
+ else {ellipse(0,-48,34,34,'#f3e7d4');ellipse(-24,-51,12,24,'#815740');ellipse(24,-51,12,24,'#815740')}
+ ctx.restore();ellipse(x,y+2,42,7,'#6b5845aa')}
 function draw(){
  ctx.clearRect(0,0,W,H);background();
  // barricades, collectible bones
