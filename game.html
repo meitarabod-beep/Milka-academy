@@ -20,8 +20,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.i
 <body><main class="app">
 <header><div class="identity"><div class="mark">🐾</div><div><strong>MILKA</strong><small>OCEAN RUN · 3D ADVENTURE</small></div></div><nav class="nav"><a href="./index.html">← האקדמיה</a><button id="sound">♫ צליל</button></nav></header>
 <div class="topline"><div class="stats"><div class="stat"><b id="life">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bone">0</b><span>עצמות</span></div><div class="stat"><b id="points">0</b><span>ניקוד</span></div><div class="stat"><b id="record">0</b><span>שיא</span></div></div><div class="tools"><button id="pause">Ⅱ השהיה</button><button id="restart">↻ התחלה מחדש</button></div></div>
-<section class="stage" id="stage"><canvas id="game"></canvas><div class="boss" id="boss"><small>PLANKTON · BOSS</small><div><i id="bossFill"></i></div></div><div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A GAME MADE FOR MILKA</div><h1 id="headline">המסע של מילקה<br>מתחיל כאן</h1><p id="description">מילקה רצה קדימה באופן רציף. עזרו לה לקפוץ מעל מכשולים, לאסוף עצמות ולהתחמק מפלנקטון. תזמון הקפיצה הוא כל הסיפור.</p><button class="primary" id="start">מתחילים לשחק</button></div></div></section>
-<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">מילקה מתקדמת לבד · ▶ מאיץ · ◀ מאט<br>קפיצה: לחיצה אחת או החזקה לקפיצות רצופות</div><button class="control jump" id="jump">קפיצה ↑</button></div>
+<section class="stage" id="stage"><canvas id="game"></canvas><div class="boss" id="boss"><small>PLANKTON · BOSS</small><div><i id="bossFill"></i></div></div><div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A GAME MADE FOR MILKA</div><h1 id="headline">המסע של מילקה<br>מתחיל כאן</h1><p id="description">שליטה מלאה במילקה: ◀ שמאלה, ▶ קדימה, וקפיצה מעל פערים ומכשולים. אספו עצמות והתחמקו מפלנקטון.</p><button class="primary" id="start">מתחילים לשחק</button></div></div></section>
+<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">◀ אחורה · ▶ קדימה<br>קפיצה: לחיצה או החזקה</div><button class="control jump" id="jump">קפיצה ↑</button></div>
 <footer class="foot"><span>BUILT FOR MILKA ♥</span><span>3D SIDE-SCROLLER · MOBILE READY</span></footer>
 </main>
 <script type="module">
@@ -29,7 +29,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('game'),stage=$('stage');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b4d5c);scene.fog=new THREE.FogExp2(0x0b4d5c,.009);
-const camera=new THREE.PerspectiveCamera(40,1,.1,180);
+const camera=new THREE.PerspectiveCamera(48,1,.1,180);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 scene.add(new THREE.HemisphereLight(0xc5f0e8,0x233d4a,1.7));const sun=new THREE.DirectionalLight(0xffe7c5,3.4);sun.position.set(-8,13,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-12;scene.add(sun);const rim=new THREE.DirectionalLight(0x61d4d7,1.8);rim.position.set(8,5,-10);scene.add(rim);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -60,13 +60,13 @@ const input={slow:false,fast:false};
 function ui(){$('life').textContent='♥ '+lives;$('bone').textContent=count;$('points').textContent=score;$('record').textContent=best}
 function beep(f){if(!sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.035;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.13);o.stop(a.currentTime+.14);o.onended=()=>a.close()}catch{}}
 function makeCourse(){world.clear();world.add(dog);platforms.length=0;bones.length=0;hazards.length=0;foes.length=0;const sections=[[4.5,0,9],[13.5,0,8],[21.5,-.15,8],[30,0,9],[42,0,8],[51.5,-.1,9],[62,0,10],[73,0,10]];sections.forEach(a=>platform(...a));[5,9,13,17,22,26,31,35,40,44,49,53,58,63,68,73].forEach((a,i)=>bone(a,2.05+(i%3)*.32));[16,34,52,65].forEach(plankton);for(const a of [24,43,60]){const g=new THREE.Mesh(new THREE.DodecahedronGeometry(.62,1),C.stone);g.position.set(a,.65,-.25);g.scale.set(1.2,1,.85);g.castShadow=true;world.add(g);hazards.push({x:a,w:.75,mesh:g})}const goal=new THREE.Group();goal.position.set(77,0,0);world.add(goal);const fruit=ball(goal,.62,C.gold,0,1.05,0,1,1.25,.85);const crown=coral(goal,0,1.9,0,.65,0x62b88b)}
-function reset(){score=0;count=0;lives=3;x=2;y=.08;vy=0;speed=4.1;cam=0;invuln=0;jumpBuffer=0;coyote=.12;groundedNow=true;makeCourse();dog.position.set(x,y,0);ui()}
+function reset(){score=0;count=0;lives=3;x=2;y=.08;vy=0;speed=0;cam=0;invuln=0;jumpBuffer=0;coyote=.12;groundedNow=true;makeCourse();dog.position.set(x,y,0);camera.position.set(7,7,14);camera.lookAt(7,.55,0);ui()}
 function begin(){cancelAnimationFrame(raf);reset();live=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();beep(620);raf=requestAnimationFrame(loop)}
 function finish(win){live=false;input.slow=input.fast=false;if(score>best){best=score;localStorage.setItem('milkaOceanRecord',String(best))}ui();$('headline').textContent=win?'מילקה מצאה את האוצר!':'מילקה צריכה הפסקה';$('description').textContent='אספתם '+count+' עצמות וצברתם '+score+' נקודות. '+(win?'איזו אלופה!':'בואו ננסה שוב עם תזמון קפיצה טוב יותר.');$('start').textContent='לשחק שוב';$('overlay').style.display='grid'}
 function damage(){if(invuln>0)return;invuln=1.5;lives--;vy=4.8;beep(150);if(lives<=0)finish(false);ui()}
 function update(dt){
 t+=dt;invuln=Math.max(0,invuln-dt);jumpBuffer=Math.max(0,jumpBuffer-dt);
-const desired=4.1+(input.fast?1.25:0)-(input.slow?1.2:0);speed=THREE.MathUtils.damp(speed,Math.max(2.5,desired),7,dt);x+=speed*dt;
+const desired=(input.fast?6.8:0)-(input.slow?4.8:0);speed=THREE.MathUtils.damp(speed,desired,10,dt);x+=speed*dt;if(x<.65){x=.65;speed=0}if(x>78){x=78;speed=0}
 const oldY=y;vy-=21*dt;if(jumpHeld&&vy>0)vy+=8*dt;y+=vy*dt;let grounded=false;
 for(const p of platforms){const left=p.x-p.w/2,right=p.x+p.w/2;if(x+.43>left&&x-.43<right&&vy<=0&&oldY>=p.y+.08-.03&&y<=p.y+.08){y=p.y+.08;vy=0;grounded=true}}
 if(grounded)coyote=.13;else coyote=Math.max(0,coyote-dt);
@@ -77,11 +77,11 @@ dog.position.set(x,y,0);dog.userData.puppy.position.y=1.05+(grounded?Math.abs(Ma
 for(const b of bones){if(b.got)continue;b.g.rotation.y+=dt*1.8;b.g.position.y=b.y+Math.sin(t*3+b.x)*.1;if(Math.abs(x-b.x)<.82&&y+1.0>b.y-.32&&y+0.25<b.y+.42){b.got=true;b.g.visible=false;count++;score+=10;beep(850)}}
 for(const e of foes){if(!e.alive)continue;e.g.position.x=e.base+Math.sin(t*1.1+e.phase)*.5;e.g.position.y=.2+Math.sin(t*3+e.phase)*.1;const dx=Math.abs(x-e.g.position.x),overlapX=dx<.72,overlapY=y<e.g.position.y+1.05&&y+1.85>e.g.position.y;if(overlapX&&overlapY&&invuln<=0){if(vy<0&&oldY>=e.g.position.y+1.0){e.alive=false;e.g.visible=false;vy=7.2;score+=50;beep(950)}else damage()}}
 for(const h of hazards){if(Math.abs(x-h.x)<.83&&y<.82&&y+.22>0)damage()}
-cam=THREE.MathUtils.damp(cam,Math.max(0,x-5),5,dt);camera.position.set(cam+5,6.5,18);camera.lookAt(cam+5,1.2,-1);distant.position.x=cam*.19;decor.forEach(b=>b.position.y+=Math.sin(t*1.4+b.userData.phase)*.001);
+cam=THREE.MathUtils.damp(cam,Math.max(0,x-5),5,dt);camera.position.set(cam+5,7.4,13.5);camera.lookAt(cam+5,.55,0);distant.position.x=cam*.19;decor.forEach(b=>b.position.y+=Math.sin(t*1.4+b.userData.phase)*.001);
 if(x>77){score+=100;finish(true)}ui()
 }
 function loop(now){if(!live||paused)return;const dt=Math.min(.03,(now-last)/1000||0);last=now;update(dt);renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera)}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(!live){camera.position.set(cam+7,7,14);camera.lookAt(cam+7,.55,0)}renderer.render(scene,camera)}
 function setHold(id,key){const el=$(id);const down=e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);input[key]=true};const up=e=>{if(e)e.preventDefault();input[key]=false};el.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}
 setHold('slow','slow');setHold('fast','fast');
 const jumpBtn=$('jump');jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();jumpBtn.setPointerCapture?.(e.pointerId);jumpHeld=true;jumpBuffer=.22});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>jumpBtn.addEventListener(ev,e=>{jumpHeld=false}));
