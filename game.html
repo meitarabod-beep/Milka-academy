@@ -30,7 +30,8 @@ const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('
 const W=960,H=540,ground=438;
 let running=false,paused=false,raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,record=+(localStorage.getItem('milkaPamplonaBest')||0),jumpY=0,vy=0,onGround=true,gap=205,inv=0;
 const keys={left:false,right:false};let obstacles=[],treats=[];
-const dogImg=new Image();let dogReady=false;dogImg.onerror=()=>{dogReady=false;draw()};dogImg.onload=()=>{dogReady=true;draw()};dogImg.src='./milka-real.webp';
+// Temporarily disable the transparent/invalid external cutout; render the in-canvas Milka character instead.
+const dogReady=false;
 function fit(){const r=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
 function ui(){$('life').textContent='♥ '+lives;$('bone').textContent=bones;$('points').textContent=score;$('record').textContent=record}
 function reset(){world=0;score=0;bones=0;lives=3;jumpY=0;vy=0;onGround=true;gap=205;inv=0;time=0;obstacles=Array.from({length:18},(_,i)=>({x:850+i*430+(i%3)*70,hit:false}));treats=Array.from({length:18},(_,i)=>({x:1040+i*430,y:315+(i%3)*22,got:false}));ui()}
