@@ -72,20 +72,27 @@ function start(){cancelAnimationFrame(raf);if(stageCleared){level++;lives=Math.m
 $('start').addEventListener('click',start);$('pause').addEventListener('click',()=>{if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'⏸ השהיה';last=performance.now()});$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 צליל':'🔇 שקט'});
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='Escape'||e.key==='p'){paused=!paused;$('pause').textContent=paused?'▶ המשך':'⏸ השהיה';last=performance.now()}if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key===' ')jump()});
 window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
-function stopMovement(){keys.left=false;keys.right=false;document.querySelectorAll('.ctrl').forEach(el=>delete el.dataset.pressed)}
+const heldPointers={left:null,right:null};
+function stopMovement(){heldPointers.left=null;heldPointers.right=null;keys.left=false;keys.right=false;document.querySelectorAll('.ctrl').forEach(el=>delete el.dataset.pressed)}
 function hold(id,key){
  const el=$(id);
- const press=e=>{e.preventDefault();if(key==='jump'){jump();return}keys[key]=true;el.dataset.pressed='1'};
- const release=e=>{if(e)e.preventDefault();if(key!=='jump')keys[key]=false;delete el.dataset.pressed};
- // One unified pointer path avoids duplicate synthetic mouse events after touch on iOS Chrome.
- el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;try{el.setPointerCapture(e.pointerId)}catch(_){}press(e)},{passive:false});
- ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>el.addEventListener(ev,release,{passive:false}));
+ el.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  if(key==='jump'){jump();return}
+  heldPointers[key]=e.pointerId;keys[key]=true;el.dataset.pressed='1';
+ },{passive:false});
+ const release=e=>{
+  if(key!=='jump'&&heldPointers[key]===e.pointerId){heldPointers[key]=null;keys[key]=false;delete el.dataset.pressed}
+ };
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,release,{passive:false}));
  el.addEventListener('contextmenu',e=>e.preventDefault());
  el.addEventListener('selectstart',e=>e.preventDefault());
  el.addEventListener('dragstart',e=>e.preventDefault());
 }
-document.addEventListener('pointerup',stopMovement);
-document.addEventListener('pointercancel',stopMovement);
+// Do not clear all directions on every pointerup: lifting the jump finger
+// must not cancel a separately held left/right finger.
 window.addEventListener('blur',stopMovement);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMovement()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.wrap'))e.preventDefault()});
