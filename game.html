@@ -24,18 +24,49 @@ function drawBg(){let palettes=[['#8ed6f4','#e7f7d8','#fff1e4'],['#c6b4ec','#f8e
 ctx.fillStyle='#fff7';for(let i=0;i<5;i++){let x=((i*245-camera*.15)%(W+160)+W+160)%(W+160)-70;ctx.beginPath();ctx.arc(x,90+i%2*35,26,0,7);ctx.arc(x+28,83+i%2*35,34,0,7);ctx.arc(x+60,95+i%2*35,24,0,7);ctx.fill()}
 for(let i=0;i<9;i++){let x=((i*150-camera*.35)%(W+100)+W+100)%(W+100)-50;ctx.fillStyle=['#79b887','#6ba77b','#8fc58d'][i%3];ctx.beginPath();ctx.arc(x,365,95,Math.PI,0);ctx.fill()}
 }
-function drawDog(x,y){ctx.save();ctx.translate(x,y);let bob=player.on?Math.sin(player.frame*12)*1.4:Math.sin(player.frame*5)*2;ctx.translate(0,bob);
-ctx.fillStyle='#6c493b';ctx.beginPath();ctx.ellipse(17,43,13,24,-.3,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#c58c5e';ctx.beginPath();ctx.ellipse(42,45,31,24,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.ellipse(43,41,28,22,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#d1a17b';ctx.beginPath();ctx.ellipse(29,58,9,9,0,0,Math.PI*2);ctx.ellipse(59,58,9,9,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#fff1dc';ctx.beginPath();ctx.ellipse(53,24,29,28,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#5b4038';ctx.beginPath();ctx.ellipse(34,19,15,23,-.25,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4a302b';ctx.beginPath();ctx.ellipse(72,22,12,24,.2,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#fff1dc';ctx.beginPath();ctx.ellipse(55,32,21,18,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#392d2b';ctx.beginPath();ctx.arc(45,26,4,0,7);ctx.arc(68,26,4,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(46,25,1.2,0,7);ctx.arc(69,25,1.2,0,7);ctx.fill();
-ctx.fillStyle='#2f2525';ctx.beginPath();ctx.moveTo(55,37);ctx.quadraticCurveTo(62,31,67,37);ctx.quadraticCurveTo(62,44,55,37);ctx.fill();
-ctx.strokeStyle='#7b5148';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(61,43);ctx.quadraticCurveTo(56,48,51,43);ctx.stroke();
-ctx.fillStyle='#f08eb4';ctx.beginPath();ctx.roundRect(38,49,29,7,3);ctx.fill();ctx.fillStyle='#fff';ctx.font='8px Heebo';ctx.fillText('MILKA',42,55);
-ctx.restore()}
+function drawDog(x,y){
+ ctx.save();ctx.translate(x,y);
+ const moving=Math.abs(player.vx)>5,air=!player.on,phase=player.frame*13;
+ const bob=air?Math.sin(player.frame*8)*2:(moving?Math.abs(Math.sin(phase))*3:Math.sin(player.frame*2.8)*1.2);
+ ctx.translate(0,bob);
+ // fluffy curled tail
+ ctx.fillStyle='#c99a70';ctx.beginPath();ctx.arc(17,27,13,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.arc(14,21,9,0,Math.PI*2);ctx.fill();
+ // body silhouette and cream coat
+ ctx.fillStyle='#b98258';ctx.beginPath();ctx.ellipse(42,43,34,24,-.08,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.ellipse(43,39,32,23,-.08,0,Math.PI*2);ctx.fill();
+ // brown saddle patch like Milka's back
+ ctx.fillStyle='#b77d52';ctx.beginPath();ctx.ellipse(30,30,19,13,-.55,0,Math.PI*2);ctx.fill();
+ // chest fluff
+ ctx.fillStyle='#fff7e9';ctx.beginPath();ctx.ellipse(60,46,19,17,.15,0,Math.PI*2);ctx.fill();
+ // paws animate
+ const legSwing=moving&&!air?Math.sin(phase)*5:0;
+ for(const px of [24,48,62]){ctx.fillStyle='#f4dfc7';ctx.beginPath();ctx.ellipse(px,60+(px===24?legSwing:-legSwing),9,7,0,0,Math.PI*2);ctx.fill()}
+ // head, oversized puppy proportions
+ ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.arc(54,23,30,0,Math.PI*2);ctx.fill();
+ // forehead warm patch and distinctive dark ear/eye side
+ ctx.fillStyle='#bd865e';ctx.beginPath();ctx.ellipse(40,7,15,12,-.55,0,Math.PI*2);ctx.fill();
+ // ears hang low
+ ctx.fillStyle='#583c35';ctx.beginPath();ctx.ellipse(29,25,11,23,-.28,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#76503f';ctx.beginPath();ctx.ellipse(80,28,10,22,.25,0,Math.PI*2);ctx.fill();
+ // cream muzzle and cheeks
+ ctx.fillStyle='#fff8ed';ctx.beginPath();ctx.ellipse(60,36,23,16,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f0d7c5';ctx.beginPath();ctx.ellipse(46,39,11,9,0,0,Math.PI*2);ctx.fill();
+ // eye patch and eyes
+ ctx.fillStyle='#49332e';ctx.beginPath();ctx.ellipse(42,22,12,14,-.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#2d2525';ctx.beginPath();ctx.arc(44,23,4.3,0,Math.PI*2);ctx.arc(68,23,4.3,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(45,21.5,1.4,0,Math.PI*2);ctx.arc(69,21.5,1.4,0,Math.PI*2);ctx.fill();
+ // nose and tiny smile
+ ctx.fillStyle='#292324';ctx.beginPath();ctx.moveTo(57,34);ctx.quadraticCurveTo(64,29,70,34);ctx.quadraticCurveTo(65,42,57,34);ctx.fill();
+ ctx.strokeStyle='#916b62';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(63,40);ctx.quadraticCurveTo(58,46,53,41);ctx.stroke();
+ // little collar
+ ctx.strokeStyle='#ed87ad';ctx.lineWidth=5;ctx.beginPath();ctx.arc(58,48,15,.3,2.7);ctx.stroke();
+ ctx.fillStyle='#f5b6cd';ctx.beginPath();ctx.arc(62,58,5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='bold 5px Heebo';ctx.textAlign='center';ctx.fillText('M',62,60);
+ // fur tufts around cheeks and head for soft silhouette
+ ctx.fillStyle='#fff3df';for(let i=0;i<11;i++){let a=Math.PI*.12+i*Math.PI*.76/10;let xx=54+Math.cos(a)*28,yy=24+Math.sin(a)*27;ctx.beginPath();ctx.arc(xx,yy,5.2,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+}
 function drawBone(x,y){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(performance.now()/250+x)*.15);ctx.fillStyle='#fff8df';ctx.strokeStyle='#e6ae51';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-5);ctx.arc(-17,-8,6,0,Math.PI*2);ctx.arc(-17,3,6,0,Math.PI*2);ctx.lineTo(14,5);ctx.arc(17,8,6,0,Math.PI*2);ctx.arc(17,-3,6,0,Math.PI*2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
 function draw(){drawBg();ctx.save();ctx.translate(-camera,0);
 for(const p of platforms){rounded(p.x,p.y,p.w,p.h,18,'#986c51');rounded(p.x,p.y,p.w,18,9,'#7dc66f');ctx.fillStyle='#b4e68b';for(let xx=p.x+10;xx<p.x+p.w-5;xx+=20){ctx.beginPath();ctx.ellipse(xx,p.y+2,7,4,0,Math.PI,Math.PI*2);ctx.fill()}}
