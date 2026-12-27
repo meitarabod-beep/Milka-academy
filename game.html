@@ -30,7 +30,7 @@ const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('
 const W=960,H=540,ground=438;
 let running=false,paused=false,raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,record=+(localStorage.getItem('milkaPamplonaBest')||0),jumpY=0,vy=0,onGround=true,gap=205,inv=0;
 const keys={left:false,right:false};let obstacles=[],treats=[];
-const dogImg=new Image();dogImg.src='./milka-sprites.svg';let dogReady=false;dogImg.onload=()=>{dogReady=true;draw()};
+const dogImg=new Image();dogImg.src='./milka-real.webp';let dogReady=false;dogImg.onload=()=>{dogReady=true;draw()};
 function fit(){const r=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
 function ui(){$('life').textContent='♥ '+lives;$('bone').textContent=bones;$('points').textContent=score;$('record').textContent=record}
 function reset(){world=0;score=0;bones=0;lives=3;jumpY=0;vy=0;onGround=true;gap=205;inv=0;time=0;obstacles=Array.from({length:18},(_,i)=>({x:850+i*430+(i%3)*70,hit:false}));treats=Array.from({length:18},(_,i)=>({x:1040+i*430,y:315+(i%3)*22,got:false}));ui()}
@@ -70,10 +70,10 @@ function drawBull(x,y){ctx.save();ctx.translate(x,y); // galloping dark bull, fa
  ctx.strokeStyle='#eee0bf';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(49,-102);ctx.quadraticCurveTo(53,-134,79,-129);ctx.stroke();ctx.beginPath();ctx.moveTo(18,-107);ctx.quadraticCurveTo(5,-137,-17,-125);ctx.stroke();
  ellipse(54,-91,5,6,'#e8d6bc');ellipse(74,-76,4,4,'#f5eee2');ellipse(75,-76,2,3,'#171312');
  ctx.restore()}
-function drawDog(x,y){const size=132,frame=Math.floor(time*10)%8,sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
- if(dogReady){ctx.save();if(inv>0&&Math.floor(time*18)%2)ctx.globalAlpha=.35;ctx.drawImage(dogImg,sx,sy,256,256,x-size/2,y-size+10,size,size);ctx.restore()}
- else {ellipse(x,y-65,42,42,'#f3e7d4');ellipse(x-30,y-72,15,29,'#815740');ellipse(x+30,y-72,15,29,'#815740')}
- ellipse(x,y+2,47,8,'#6b5845aa')}
+function drawDog(x,y){const w=150,h=105;
+ if(dogReady){ctx.save();if(inv>0&&Math.floor(time*18)%2)ctx.globalAlpha=.35;ctx.drawImage(dogImg,x-w/2,y-h+7,w,h);ctx.restore()}
+ else {ellipse(x,y-48,34,34,'#f3e7d4');ellipse(x-24,y-51,12,24,'#815740');ellipse(x+24,y-51,12,24,'#815740')}
+ ellipse(x,y+2,42,7,'#6b5845aa')}
 function draw(){
  ctx.clearRect(0,0,W,H);background();
  // barricades, collectible bones
