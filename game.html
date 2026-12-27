@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#071923"><title>Milka: Ocean Run</title>
+<meta name="theme-color" content="#071923"><title>Milka: Pamplona Bull Run</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap');
 :root{--ink:#f5f4ed;--muted:#a8bec0;--gold:#eecb8c;--glass:rgba(7,25,36,.78);--line:rgba(210,239,232,.17)}
@@ -19,9 +19,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.i
 </style></head>
 <body><main class="app">
 <header><div class="identity"><div class="mark">🐾</div><div><strong>MILKA</strong><small>PAMPLONA RUN · THE BULL CHASE</small></div></div><nav class="nav"><a href="./index.html">← האקדמיה</a><button id="sound">♫ צליל</button></nav></header>
-<div class="topline"><div class="stats"><div class="stat"><b id="life">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bone">0</b><span>עצמות</span></div><div class="stat"><b id="points">0</b><span>ניקוד</span></div><div class="stat"><b id="record">0</b><span>שיא</span></div></div><div class="tools"><button id="pause">Ⅱ השהיה</button><button id="restart">↻ התחלה מחדש</button></div></div>
+<div class="topline"><div class="stats"><div class="stat"><b id="life">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bone">0</b><span>חטיפים</span></div><div class="stat"><b id="points">0</b><span>ניקוד</span></div><div class="stat"><b id="record">0</b><span>שיא</span></div></div><div class="tools"><button id="pause">Ⅱ השהיה</button><button id="restart">↻ התחלה מחדש</button></div></div>
 <section class="stage" id="stage"><canvas id="game"></canvas><div class="boss" id="boss"><small>PLANKTON · BOSS</small><div><i id="bossFill"></i></div></div><div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A GAME MADE FOR MILKA</div><h1 id="headline">המסע של מילקה<br>מתחיל כאן</h1><p id="description">רוצו ברחובות פמפלונה! התחמקו ממחסומים, אספו חטיפים וברחו מהשור שרודף אחריכם.</p><button class="primary" id="start">מתחילים לשחק</button></div></div></section>
-<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">◀ אחורה · ▶ קדימה<br>קפיצה: לחיצה או החזקה</div><button class="control jump" id="jump">קפיצה ↑</button></div>
+<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">ריצה אוטומטית · ◀ האטה · ▶ האצה<br>קפיצה מעל מחסומים</div><button class="control jump" id="jump">קפיצה ↑</button></div>
 <footer class="foot"><span>PAMPLONA · SPAIN ♥</span><span>BULL RUN · 3D CHASE</span></footer>
 </main>
 <script type="module">
@@ -88,7 +88,7 @@ function beep(f){if(!sound)return;try{const a=new AudioContext(),o=a.createOscil
 function makeCourse(){world.clear();world.add(dog);platforms.length=0;bones.length=0;hazards.length=0;foes.length=0;if(bull)world.remove(bull);[[5,0,18],[22,0,18],[39,0,18],[56,0,18],[73,0,18]].forEach(a=>platform(...a));[8,12,16,21,26,31,36,41,46,51,56,61,66,71,76].forEach((a,i)=>bone(a,1.25+(i%2)*.35));for(const a of [18,33,49,65]){const g=new THREE.Mesh(new THREE.BoxGeometry(.8,.9,1.1),mat(0x9b503b));g.position.set(a,.48,(a%2?1.25:-1.25));g.castShadow=true;world.add(g);hazards.push({x:a,w:.75,mesh:g})}bull=makeBull();bull.position.set(-2,.05,.25);const gate=new THREE.Group();gate.position.set(80,0,0);world.add(gate);const banner=new THREE.Mesh(new THREE.BoxGeometry(3,.65,.12),mat(0xb52f37));banner.position.y=4;gate.add(banner);for(const side of [-1,1]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4.8,8),mat(0x654638));pole.position.set(side*1.5,2,0);gate.add(pole)}}
 function reset(){score=0;count=0;lives=3;x=2;y=.08;vy=0;speed=5.4;cam=0;invuln=0;jumpBuffer=0;coyote=.12;groundedNow=true;input.slow=false;input.fast=false;jumpHeld=false;makeCourse();dog.position.set(x,y,.35);dog.visible=true;camera.position.set(7,4.7,13);camera.lookAt(7,1,0);ui()}
 function begin(){cancelAnimationFrame(raf);reset();live=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();beep(620);raf=requestAnimationFrame(loop)}
-function finish(win){live=false;input.slow=input.fast=false;if(score>best){best=score;localStorage.setItem('milkaOceanRecord',String(best))}ui();$('headline').textContent=win?'מילקה מצאה את האוצר!':'מילקה צריכה הפסקה';$('description').textContent='אספתם '+count+' עצמות וצברתם '+score+' נקודות. '+(win?'איזו אלופה!':'בואו ננסה שוב עם תזמון קפיצה טוב יותר.');$('start').textContent='לשחק שוב';$('overlay').style.display='grid'}
+function finish(win){live=false;input.slow=input.fast=false;if(score>best){best=score;localStorage.setItem('milkaOceanRecord',String(best))}ui();$('headline').textContent=win?'מילקה חמקה מהשור!':'השור תפס את מילקה!';$('description').textContent='אספתם '+count+' חטיפים וצברתם '+score+' נקודות. '+(win?'איזו אלופה!':'בואו ננסה שוב עם תזמון קפיצה טוב יותר.');$('start').textContent='לשחק שוב';$('overlay').style.display='grid'}
 function damage(){if(invuln>0)return;invuln=1.5;lives--;vy=4.8;beep(150);if(lives<=0)finish(false);ui()}
 function update(dt){
 t+=dt;invuln=Math.max(0,invuln-dt);jumpBuffer=Math.max(0,jumpBuffer-dt);
