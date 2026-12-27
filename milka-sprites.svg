@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+<defs>
+ <radialGradient id="cream"><stop stop-color="#fff9ed"/><stop offset="1" stop-color="#e9d5b9"/></radialGradient>
+ <linearGradient id="brown" x2="0" y2="1"><stop stop-color="#c99569"/><stop offset="1" stop-color="#754b3d"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="1.1"/></filter>
+ <g id="dog">
+  <!-- fluffy tail and body -->
+  <path d="M68 135 Q30 112 42 83 Q51 58 75 77 Q93 91 82 111" fill="url(#brown)" stroke="#8a6049" stroke-width="4"/>
+  <path d="M54 82 Q45 61 65 57 Q80 57 83 75" fill="#fff1dd"/>
+  <ellipse cx="140" cy="137" rx="83" ry="57" fill="url(#cream)" stroke="#e4cfb6" stroke-width="3"/>
+  <path d="M74 113 Q85 73 127 82 Q154 88 153 123 Q130 145 98 153Z" fill="url(#brown)"/>
+  <path d="M87 100 Q96 80 118 88 Q130 94 125 112 Q105 122 87 115Z" fill="#d9b18b"/>
+  <path d="M143 142 Q178 106 211 131 Q227 145 207 176 Q179 193 149 169Z" fill="#fff8ec"/>
+  <!-- legs -->
+  <path d="M88 166 Q79 190 91 204 Q108 213 119 195 L119 165Z M145 169 Q140 193 151 207 Q169 213 178 193 L175 164Z M188 165 Q186 190 201 202 Q220 205 224 185 L215 158Z" fill="#f5e6d2" stroke="#dfc8ad" stroke-width="3"/>
+  <!-- head -->
+  <ellipse cx="170" cy="78" rx="73" ry="70" fill="url(#cream)" stroke="#e4cfb6" stroke-width="3"/>
+  <path d="M112 52 Q119 8 161 17 Q178 23 173 47 Q152 69 126 68Z" fill="#c18a61"/>
+  <path d="M115 63 Q91 58 89 91 Q87 132 111 144 Q130 137 133 104Z" fill="url(#brown)" stroke="#634239" stroke-width="3"/>
+  <path d="M218 65 Q246 69 239 111 Q233 139 214 141 Q198 127 201 101Z" fill="#68483c" stroke="#4e3732" stroke-width="3"/>
+  <ellipse cx="178" cy="106" rx="52" ry="34" fill="#fff8ee"/>
+  <ellipse cx="143" cy="78" rx="13" ry="16" fill="#69483d"/>
+  <ellipse cx="145" cy="80" rx="5" ry="6" fill="#241e1e"/><circle cx="147" cy="77" r="2" fill="white"/>
+  <ellipse cx="192" cy="78" rx="5" ry="6" fill="#241e1e"/><circle cx="194" cy="75" r="2" fill="white"/>
+  <path d="M165 104 Q179 94 190 104 Q181 119 165 104Z" fill="#292324"/>
+  <path d="M178 114 Q170 125 160 117" fill="none" stroke="#956e62" stroke-width="3" stroke-linecap="round"/>
+  <path d="M144 116 Q158 127 170 117" fill="none" stroke="#d89d83" stroke-width="5" opacity=".5"/>
+  <!-- fur tufts -->
+  <g fill="#fff6e8"><circle cx="122" cy="28" r="10"/><circle cx="140" cy="15" r="9"/><circle cx="159" cy="12" r="10"/><circle cx="181" cy="13" r="9"/><circle cx="203" cy="25" r="10"/><circle cx="223" cy="44" r="8"/><circle cx="121" cy="118" r="9"/><circle cx="214" cy="124" r="9"/></g>
+  <!-- pink collar -->
+  <path d="M126 151 Q168 173 207 147" fill="none" stroke="#ed8fb3" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="171" cy="167" r="8" fill="#f4b7ce" stroke="#fff" stroke-width="2"/>
+ </g>
+</defs>
+<g transform="translate(8 8)"><use href="#dog"/></g>
+<g transform="translate(264 8)"><use href="#dog"/><path d="M95 170l-14 12m77-4 5 14m45-28 15 8" stroke="#c18a61" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="translate(520 8)"><use href="#dog"/><path d="M88 173l-15 8m74-4 9 12m48-27 16 6" stroke="#c18a61" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="translate(776 8)"><use href="#dog"/><path d="M80 171l-20 4m90-5 18 4m42-20 22 2" stroke="#c18a61" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="translate(8 264)"><use href="#dog" transform="translate(0 8) scale(1 .9)"/></g>
+<g transform="translate(264 264)"><use href="#dog" transform="translate(0 -4) rotate(-5 150 110)"/></g>
+<g transform="translate(520 264)"><use href="#dog" transform="translate(0 12) scale(1 .88)"/></g>
+<g transform="translate(776 264)"><use href="#dog"/><path d="M169 120q-8 18 5 24q12-8 4-23" fill="#ef86a2"/></g>
+</svg>
