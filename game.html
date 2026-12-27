@@ -54,12 +54,12 @@ ball(fallback,.105,dark,.56,1.35,.59,1.1,.7,.55);
 const collar=tube(fallback,[[-.02,.92,.48],[.22,.77,.55],[.5,.74,.55],[.78,.87,.48]],.055,pink);
 for(const x0 of [-.42,.05,.55,.92]){const leg=ball(fallback,.18,cream,x0,.38,.06,.68,1.35,.8);leg.rotation.z=x0<0?-.12:.12}
 const tail=ball(fallback,.2,brown,-.72,1.12,-.02,1.25,.75,.75);tail.rotation.z=.7;
+fallback.visible=true;
 const imageTexture=new THREE.TextureLoader().load('https://meitarabod-beep.github.io/Milka-academy/milka-sprites.svg',tex=>{
-tex.colorSpace=THREE.SRGBColorSpace;tex.repeat.set(.25,.5);tex.offset.set(0,.5);tex.needsUpdate=true;
-});
+tex.colorSpace=THREE.SRGBColorSpace;tex.repeat.set(.25,.5);tex.offset.set(0,.5);tex.needsUpdate=true;fallback.visible=false;
+},undefined,()=>{fallback.visible=true});
 const material=new THREE.SpriteMaterial({map:imageTexture,transparent:true,alphaTest:.025,depthWrite:false});
 const puppy=new THREE.Sprite(material);puppy.position.set(.12,1.12,.82);puppy.scale.set(2.85,2.65,1);puppy.renderOrder=4;d.add(puppy);
-fallback.visible=false;
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.58,32),new THREE.MeshBasicMaterial({color:0x071923,transparent:true,opacity:.24,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(-.05,.025,.05);shadow.scale.set(1.5,.62,1);d.add(shadow);
 d.userData={puppy,shadow,legs:[],tail, fallback};return d
 }
