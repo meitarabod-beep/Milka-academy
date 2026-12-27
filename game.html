@@ -21,102 +21,30 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.i
 <header><div class="identity"><div class="mark">🐾</div><div><strong>MILKA</strong><small>PAMPLONA RUN · THE BULL CHASE</small></div></div><nav class="nav"><a href="./index.html">← האקדמיה</a><button id="sound">♫ צליל</button></nav></header>
 <div class="topline"><div class="stats"><div class="stat"><b id="life">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bone">0</b><span>חטיפים</span></div><div class="stat"><b id="points">0</b><span>ניקוד</span></div><div class="stat"><b id="record">0</b><span>שיא</span></div></div><div class="tools"><button id="pause">Ⅱ השהיה</button><button id="restart">↻ התחלה מחדש</button></div></div>
 <section class="stage" id="stage"><canvas id="game"></canvas><div class="boss" id="boss"><small>PLANKTON · BOSS</small><div><i id="bossFill"></i></div></div><div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A GAME MADE FOR MILKA</div><h1 id="headline">המסע של מילקה<br>מתחיל כאן</h1><p id="description">רוצו ברחובות פמפלונה! התחמקו ממחסומים, אספו חטיפים וברחו מהשור שרודף אחריכם.</p><button class="primary" id="start">מתחילים לשחק</button></div></div></section>
-<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">ריצה אוטומטית · ◀ האטה · ▶ האצה<br>קפיצה מעל מחסומים</div><button class="control jump" id="jump">קפיצה ↑</button></div>
-<footer class="foot"><span>PAMPLONA · SPAIN ♥</span><span>BULL RUN · 3D CHASE</span></footer>
+<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">◀ האטה · ▶ האצה<br>קפיצה מעל מחסומים</div><button class="control jump" id="jump">קפיצה ↑</button></div>
+<footer class="foot"><span>PAMPLONA · SPAIN ♥</span><span>2D SIDE-SCROLL · CLASSIC CHASE</span></footer>
 </main>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-(()=>{
-const $=id=>document.getElementById(id),canvas=$('game'),stage=$('stage');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xc8d7d7);scene.fog=new THREE.Fog(0xc8d7d7,24,92);
-const camera=new THREE.PerspectiveCamera(42,1,.1,220);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xf5f1e8,0x4d3d35,1.65));const sun=new THREE.DirectionalLight(0xffedcf,3.0);sun.position.set(-8,13,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-12;scene.add(sun);const rim=new THREE.DirectionalLight(0xffd6b0,1.1);rim.position.set(8,5,-10);scene.add(rim);
-const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const C={coat:mat(0xfff0d9,.97),cream:mat(0xfff8eb,.98),warm:mat(0xb98051,.96),brown:mat(0x5b3b2c,.92),deep:mat(0x30211c,.3),nose:new THREE.MeshPhysicalMaterial({color:0x211b19,roughness:.16,clearcoat:1}),eye:new THREE.MeshPhysicalMaterial({color:0x171311,roughness:.07,clearcoat:1}),pink:mat(0xe9a2b2,.55),green:mat(0x62b88b),sand:mat(0x9b765f,1),grass:mat(0x79aa86,.98),stone:mat(0x687c85),gold:mat(0xf0c77e,.3,.2),red:mat(0xe57f70),aqua:mat(0x53c2b9),violet:mat(0x9484bd)};
-const world=new THREE.Group();scene.add(world);const distant=new THREE.Group();scene.add(distant);
-function ball(p,r,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function tube(p,points,r,m){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,24,r,8,false),m);o.castShadow=true;p.add(o);return o}
-function makeMilka(){
-const d=new THREE.Group();world.add(d);
-d.position.set(2,.08,.35);
-const fallback=new THREE.Group();d.add(fallback);
-const fur=mat(0xffefd9,.98),cream=mat(0xfff8ed,.98),brown=mat(0x80553f,.95),dark=mat(0x241a18,.25),pink=mat(0xe98eaa,.45);
-ball(fallback,.62,fur,0,.82,0,1.18,.9,.9);
-ball(fallback,.57,cream,.42,1.02,.02,1,.94,.92);
-ball(fallback,.48,cream,.5,1.55,.08,1.04,1,.9);
-ball(fallback,.28,brown,.05,1.82,.13,.75,1.45,.65);
-ball(fallback,.24,brown,.88,1.54,.12,.8,1.35,.65);
-ball(fallback,.16,brown,.12,1.24,.65,.9,1.2,.5);
-ball(fallback,.14,dark,.37,1.62,.48,.75,.85,.4);
-ball(fallback,.13,dark,.72,1.62,.48,.75,.85,.4);
-ball(fallback,.105,dark,.56,1.35,.59,1.1,.7,.55);
-const collar=tube(fallback,[[-.02,.92,.48],[.22,.77,.55],[.5,.74,.55],[.78,.87,.48]],.055,pink);
-for(const x0 of [-.42,.05,.55,.92]){const leg=ball(fallback,.18,cream,x0,.38,.06,.68,1.35,.8);leg.rotation.z=x0<0?-.12:.12}
-const tail=ball(fallback,.2,brown,-.72,1.12,-.02,1.25,.75,.75);tail.rotation.z=.7;
-fallback.visible=true;
-const imageTexture=new THREE.TextureLoader().load('https://meitarabod-beep.github.io/Milka-academy/milka-sprites.svg',tex=>{
-tex.colorSpace=THREE.SRGBColorSpace;tex.repeat.set(.25,.5);tex.offset.set(0,.5);tex.needsUpdate=true;fallback.visible=false;
-},undefined,()=>{fallback.visible=true});
-const material=new THREE.SpriteMaterial({map:imageTexture,transparent:true,alphaTest:.025,depthWrite:false});
-const puppy=new THREE.Sprite(material);puppy.position.set(.12,.92,.82);puppy.scale.set(1.48,1.42,1);puppy.renderOrder=4;d.add(puppy);
-const shadow=new THREE.Mesh(new THREE.CircleGeometry(.58,32),new THREE.MeshBasicMaterial({color:0x071923,transparent:true,opacity:.24,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(-.05,.025,.05);shadow.scale.set(1.5,.62,1);d.add(shadow);
-d.userData={puppy,shadow,legs:[],tail, fallback};return d
-}
-const dog=makeMilka();
-const platforms=[],bones=[],hazards=[],foes=[],decor=[];
-function platform(x,y,w){const g=new THREE.Group();g.position.set(x,y,0);world.add(g);const base=new THREE.Mesh(new THREE.BoxGeometry(w,.32,10),mat(0x82766d));base.position.y=-.19;base.receiveShadow=true;g.add(base);const top=new THREE.Mesh(new THREE.BoxGeometry(w+.08,.09,10.08),mat(0x77716a));top.position.y=.015;top.receiveShadow=true;g.add(top);platforms.push({x,y,w});return g}
-function bone(x,y){const g=new THREE.Group();g.position.set(x,y,0);world.add(g);const shaft=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.35,4,8),C.gold);shaft.rotation.z=Math.PI/2;g.add(shaft);ball(g,.12,C.gold,-.25,0,0);ball(g,.12,C.gold,.25,0,0);bones.push({g,x,y,got:false})}
-function coral(p,x,y,z,s,color){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);p.add(g);const m=mat(color,.7);tube(g,[[0,0,0],[.03,.32,0],[-.12,.65,0],[-.25,.98,0]],.055,m);tube(g,[[0,.25,0],[.28,.48,0],[.42,.78,0],[.62,.94,0]],.05,m);tube(g,[[0,.4,0],[-.28,.62,0],[-.48,.9,0],[-.54,1.12,0]],.05,m);ball(g,.18,m,0,.12,0,1.1,.7,1);return g}
-let bull=null;function makeBull(){const g=new THREE.Group();world.add(g);const hide=mat(0x38241f,.88),warm=mat(0x654236,.9),horn=mat(0xe5d3a7,.65),hoof=mat(0x211a18,.8),eye=mat(0x15100e,.2);
-ball(g,.95,hide,0,1.02,0,1.8,.95,.95);ball(g,.62,hide,.88,1.2,.05,1.0,1.02,.9);ball(g,.35,warm,1.12,.98,.35,.9,.62,.72);ball(g,.16,eye,.98,1.35,.39,.5,.7,.3);ball(g,.16,eye,1.28,1.35,.39,.5,.7,.3);
-for(const side of [-1,1]){tube(g,[[.78,1.48,side*.42],[.82,1.78,side*.62],[.98,1.88,side*.76]],.075,horn);ball(g,.2,warm,.55,1.42,side*.58,.9,.42,.5);for(const x0 of [-.55,-.12,.48,.88]){ball(g,.15,hide,x0,.4,side*.35,.78,1.8,.8);ball(g,.16,hoof,x0,.13,side*.35,.9,.55,.9)}}tube(g,[[-.95,1.25,0],[-1.35,1.05,0],[-1.42,.72,.03]],.045,hide);return g}
-function plankton(x){const g=new THREE.Group();g.position.set(x,.2,-.1);world.add(g);const green=mat(0x50b94d,.7),lime=mat(0xa2dc63,.65),red=new THREE.MeshPhysicalMaterial({color:0xe9485e,roughness:.18,clearcoat:1});ball(g,.29,green,0,.42,0,.78,1.25,.7);ball(g,.19,lime,0,.28,.2,.9,.8,.5);ball(g,.14,mat(0x275c34),0,.68,.26,1.1,1,.5);ball(g,.12,red,0,.69,.37,1,1,.4);ball(g,.035,C.cream,-.03,.72,.44);for(const x0 of [-.14,.14]){const a=new THREE.Group();a.position.set(x0,.83,0);g.add(a);tube(a,[[0,0,0],[x0*.2,.16,0],[x0*.4,.3,0]],.022,lime);ball(a,.065,lime,x0*.4,.3,0)}for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.24,.38,0);g.add(arm);tube(arm,[[0,0,0],[side*.12,-.14,.04],[side*.22,-.27,.08]],.045,green);ball(arm,.07,lime,side*.22,-.27,.08)}foes.push({g,x,base:x,phase:Math.random()*6,alive:true})}
-function buildBackdrop(){
-distant.clear();
-const sky=new THREE.Mesh(new THREE.PlaneGeometry(220,90),new THREE.MeshBasicMaterial({color:0x9bc8df}));sky.position.set(45,18,-28);distant.add(sky);
-const red=mat(0xb9272e),cream=mat(0xe9dfcc),dark=mat(0x342b2a),seatA=mat(0xddd5c5),seatB=mat(0x9c3034),sand=mat(0xc6a77d);
-const wall=new THREE.Mesh(new THREE.BoxGeometry(220,2.5,1),red);wall.position.set(45,2.1,-8);distant.add(wall);
-for(let x=-60;x<155;x+=8){const stripe=new THREE.Mesh(new THREE.BoxGeometry(7.8,.22,.08),cream);stripe.position.set(x,3.1,-7.45);distant.add(stripe)}
-for(let tier=0;tier<5;tier++){const baseY=3.55+tier*.92,baseZ=-9.8-tier*.9;const step=new THREE.Mesh(new THREE.BoxGeometry(220,.72,1.05),tier%2?seatA:seatB);step.position.set(45,baseY,baseZ);distant.add(step);for(let x=-60;x<155;x+=.82){const colors=[0x242b34,0xede1d0,0x9c3034,0x315b62,0xe0b34e];const c=colors[(Math.floor(x*7+tier*13)+40)%colors.length];const person=new THREE.Mesh(new THREE.SphereGeometry(.19,6,5),mat(c,.95));person.scale.set(.8,1.25,.7);person.position.set(x,baseY+.42,baseZ-.48);distant.add(person)}}
-for(let x=-4;x<110;x+=14){const post=new THREE.Mesh(new THREE.BoxGeometry(.22,5,.24),dark);post.position.set(x,5.7,-11);distant.add(post)}
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(240,65),sand);floor.rotation.x=-Math.PI/2;floor.position.set(45,-.43,0);distant.add(floor);
-}
-buildBackdrop();
-let live=false,paused=false,score=0,count=0,lives=3,best=Number(localStorage.getItem('milkaOceanRecord')||0),x=2,y=0,vy=0,speed=4.1,cam=0,t=0,last=0,invuln=0,jumpHeld=false,jumpBuffer=0,coyote=.12,groundedNow=false,sound=true,raf=0;
-const input={slow:false,fast:false};
-function ui(){$('life').textContent='♥ '+lives;$('bone').textContent=count;$('points').textContent=score;$('record').textContent=best}
-function beep(f){if(!sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.035;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.13);o.stop(a.currentTime+.14);o.onended=()=>a.close()}catch{}}
-function makeCourse(){world.clear();world.add(dog);platforms.length=0;bones.length=0;hazards.length=0;foes.length=0;if(bull)world.remove(bull);[[5,0,18],[22,0,18],[39,0,18],[56,0,18],[73,0,18]].forEach(a=>platform(...a));[8,12,16,21,26,31,36,41,46,51,56,61,66,71,76].forEach((a,i)=>bone(a,1.25+(i%2)*.35));for(const a of [18,33,49,65]){const g=new THREE.Group();g.position.set(a,0,0);world.add(g);const wood=mat(0x68452f);for(let level=0;level<3;level++){const plank=new THREE.Mesh(new THREE.BoxGeometry(1.9,.22,1.0),wood);plank.position.set(0,.38+level*.28,0);plank.castShadow=true;g.add(plank)}for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.22,1.05,.95),mat(0x4b3327));leg.position.set(side*.72,.48,0);g.add(leg)}hazards.push({x:a,w:1.0,mesh:g})}bull=makeBull();bull.position.set(-2.8,.05,.25);bull.scale.setScalar(1.45);const gate=new THREE.Group();gate.position.set(80,0,0);world.add(gate);const banner=new THREE.Mesh(new THREE.BoxGeometry(3,.65,.12),mat(0xb52f37));banner.position.y=4;gate.add(banner);for(const side of [-1,1]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4.8,8),mat(0x654638));pole.position.set(side*1.5,2,0);gate.add(pole)}}
-function reset(){score=0;count=0;lives=3;x=2;y=.08;vy=0;speed=5.4;cam=0;invuln=0;jumpBuffer=0;coyote=.12;groundedNow=true;input.slow=false;input.fast=false;jumpHeld=false;makeCourse();dog.position.set(x,y,.35);dog.visible=true;camera.position.set(7,4.7,13);camera.lookAt(7,1,0);ui()}
-function begin(){cancelAnimationFrame(raf);reset();live=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();beep(620);raf=requestAnimationFrame(loop)}
-function finish(win){live=false;input.slow=input.fast=false;if(score>best){best=score;localStorage.setItem('milkaOceanRecord',String(best))}ui();$('headline').textContent=win?'מילקה חמקה מהשור!':'השור תפס את מילקה!';$('description').textContent='אספתם '+count+' חטיפים וצברתם '+score+' נקודות. '+(win?'איזו אלופה!':'בואו ננסה שוב עם תזמון קפיצה טוב יותר.');$('start').textContent='לשחק שוב';$('overlay').style.display='grid'}
-function damage(){if(invuln>0)return;invuln=1.5;lives--;vy=4.8;beep(150);if(lives<=0)finish(false);ui()}
-function update(dt){
-t+=dt;invuln=Math.max(0,invuln-dt);jumpBuffer=Math.max(0,jumpBuffer-dt);
-const desired=5.4+(input.fast?1.5:0)-(input.slow?3.2:0);speed=THREE.MathUtils.damp(speed,desired,5,dt);x+=speed*dt;if(x<.65){x=.65;speed=0}if(x>78){x=78;speed=0}
-const oldY=y;vy-=21*dt;if(jumpHeld&&vy>0)vy+=8*dt;y+=vy*dt;let grounded=false;
-for(const p of platforms){const left=p.x-p.w/2,right=p.x+p.w/2;if(x+.43>left&&x-.43<right&&vy<=0&&oldY>=p.y+.08-.03&&y<=p.y+.08){y=p.y+.08;vy=0;grounded=true}}
-if(grounded)coyote=.13;else coyote=Math.max(0,coyote-dt);
-if(jumpBuffer>0&&coyote>0){vy=9.6;jumpBuffer=0;coyote=0;grounded=false;beep(520)}
-groundedNow=grounded;
-if(y< -1.7){damage();if(lives>0){y=.5;vy=0;x=Math.max(x,platforms.find(p=>x>=p.x-p.w/2&&x<=p.x+p.w/2)?.x||x)}}
-dog.position.set(x,y,.35);dog.userData.puppy.position.y=.92+(grounded?Math.abs(Math.sin(t*speed*2))*.045:0);dog.userData.puppy.scale.set(1.48*(1+Math.min(0,vy)*-.003),1.42*(1+Math.min(0,vy)*-.003),1);dog.userData.shadow.position.y=.025;dog.userData.shadow.scale.set(1.5*(1-Math.min(.5,Math.max(0,y)*.12)),.62,1);dog.visible=invuln<=0||Math.floor(t*12)%2===0;
-for(const b of bones){if(b.got)continue;b.g.rotation.y+=dt*1.8;b.g.position.y=b.y+Math.sin(t*3+b.x)*.1;if(Math.abs(x-b.x)<.82&&y+1.0>b.y-.32&&y+0.25<b.y+.42){b.got=true;b.g.visible=false;count++;score+=10;beep(850)}}
-for(const e of foes){if(!e.alive)continue;e.g.position.x=e.base+Math.sin(t*1.1+e.phase)*.5;e.g.position.y=.2+Math.sin(t*3+e.phase)*.1;const dx=Math.abs(x-e.g.position.x),overlapX=dx<.72,overlapY=y<e.g.position.y+1.05&&y+1.85>e.g.position.y;if(overlapX&&overlapY&&invuln<=0){if(vy<0&&oldY>=e.g.position.y+1.0){e.alive=false;e.g.visible=false;vy=7.2;score+=50;beep(950)}else damage()}}
-for(const h of hazards){if(Math.abs(x-h.x)<.83&&y<.82&&y+.22>0)damage()}
-cam=THREE.MathUtils.damp(cam,Math.max(0,x-5),5,dt);camera.position.set(cam+5,5.1,23);camera.lookAt(cam+5,1.05,0);distant.position.x=cam*.19;decor.forEach(b=>b.position.y+=Math.sin(t*1.4+b.userData.phase)*.001);
-if(bull){bull.position.x=THREE.MathUtils.damp(bull.position.x,x-2.15,.85,dt);bull.position.y=.05+Math.abs(Math.sin(t*speed*2))*.06;bull.rotation.z=Math.sin(t*speed*2)*.035;if(x-bull.position.x<1.55&&invuln<=0)damage()}if(x>79){score+=100;finish(true)}ui()
-}
-function loop(now){if(!live||paused)return;const dt=Math.min(.03,(now-last)/1000||0);last=now;update(dt);renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(!live){camera.position.set(cam+7,5.1,23);camera.lookAt(cam+7,1.05,0)}renderer.render(scene,camera)}
-function setHold(id,key){const el=$(id);const down=e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);input[key]=true};const up=e=>{if(e)e.preventDefault();input[key]=false};el.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}
-setHold('slow','slow');setHold('fast','fast');
-const jumpBtn=$('jump');jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();jumpBtn.setPointerCapture?.(e.pointerId);jumpHeld=true;jumpBuffer=.22});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>jumpBtn.addEventListener(ev,e=>{jumpHeld=false}));
-window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')input.slow=true;if(e.key==='ArrowRight'||e.key==='d')input.fast=true;if(e.key==='ArrowUp'||e.key===' '){jumpHeld=true;jumpBuffer=.22;}if(e.key==='Escape')$('pause').click()});
-window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')input.slow=false;if(e.key==='ArrowRight'||e.key==='d')input.fast=false;if(e.key==='ArrowUp'||e.key===' ')jumpHeld=false});
-window.addEventListener('blur',()=>{input.slow=input.fast=false;jumpHeld=false});document.addEventListener('visibilitychange',()=>{if(document.hidden){input.slow=input.fast=false;jumpHeld=false}});
-$('start').addEventListener('click',begin);$('restart').addEventListener('click',begin);$('pause').addEventListener('click',()=>{if(!live)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused){cancelAnimationFrame(raf);input.slow=input.fast=false}else{last=performance.now();raf=requestAnimationFrame(loop)}});$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'♫ צליל':'♫ מושתק'});
-const ro=new ResizeObserver(resize);ro.observe(stage);makeCourse();ui();resize();
+<script>
+(()=>{const $=id=>document.getElementById(id),c=$('game'),stage=$('stage'),g=c.getContext('2d');let W=960,H=540,dpr=1,raf=0,last=0,live=false,paused=false,world=0,speed=300,jump=0,jv=0,ground=true,life=3,score=0,treats=0,record=+(localStorage.getItem('milkaPamplonaBest')||0),inv=0,t=0;const key={left:false,right:false,jump:false};let blocks=[],snacks=[];const dog=new Image();dog.src='./milka-sprites.svg';
+function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);c.width=r.width*dpr;c.height=r.height*dpr;g.setTransform(c.width/960,0,0,c.height/540,0,0);draw()}
+function ui(){$('life').textContent='♥ '+life;$('bone').textContent=treats;$('points').textContent=score;$('record').textContent=record}
+function reset(){world=0;speed=300;jump=0;jv=0;ground=true;life=3;score=0;treats=0;inv=0;t=0;blocks=[];snacks=[];for(let i=0;i<32;i++){blocks.push({x:850+i*470+(i%3)*85,hit:false});if(i%2===0)snacks.push({x:1080+i*470,y:300+(i%3)*42,got:false})}ui()}
+function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+function oval(x,y,rx,ry,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
+function stands(){rect(0,0,960,540,'#a8c9d5');rect(0,0,960,190,'#a92831');rect(0,183,960,9,'#f1e4d1');for(let row=0;row<5;row++)for(let i=-2;i<90;i++){let xx=((i*31-world*(.07+row*.014))%1000+1000)%1000-20,yy=27+row*31;let col=['#f3e8d8','#34353a','#a83b3b','#536b6d','#d4ad75','#eee9df'][(i*7+row*3+600)%6];oval(xx,yy,5,7,col);rect(xx-5,yy+6,10,13,col)}rect(0,185,960,8,'#f1e4d1');rect(0,193,960,15,'#b42a30');rect(0,208,960,7,'#f0e4d3');rect(0,215,960,325,'#c5a47b');rect(0,215,960,5,'#e0c49d');for(let i=0;i<12;i++){let x=((i*105-world*.18)%1060+1060)%1060-50;rect(x,193,3,22,'#dfd3c0')}}
+function bull(x,base){g.save();g.translate(x,base);g.fillStyle='#30231e';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(-55,-40);g.quadraticCurveTo(-94,-75,-105,-48+Math.sin(t*13)*7);g.stroke();oval(-5,-43,72,43,'#33251f');oval(53,-58,37,31,'#33251f');oval(80,-41,25,17,'#50382e');g.strokeStyle='#eee0c5';g.lineWidth=7;g.beginPath();g.moveTo(43,-79);g.quadraticCurveTo(24,-105,7,-91);g.moveTo(66,-79);g.quadraticCurveTo(85,-105,101,-91);g.stroke();oval(67,-60,4,5,'#f7e8ce');oval(68,-60,2,3,'#171311');oval(91,-40,4,3,'#171311');for(let i=0;i<4;i++){let xx=-48+i*29,p=t*14+i*Math.PI,sw=Math.sin(p)*13;g.strokeStyle='#2c211d';g.lineWidth=12;g.beginPath();g.moveTo(xx,-16);g.lineTo(xx+sw,10);g.lineTo(xx+sw+Math.sin(p)*6,31);g.stroke();rect(xx+sw-7,28,15,6,'#1d1715')}g.restore()}
+function milka(x,base){if(!dog.complete||!dog.naturalWidth){oval(x,base-35,35,26,'#fff0dc');oval(x+20,base-65,27,27,'#fff5e9');oval(x+8,base-68,7,11,'#80513f');oval(x+30,base-68,5,8,'#30231e');return}let frame=Math.floor(t*10)%4,row=jump>2?1:0;g.save();if(inv>0&&Math.floor(t*15)%2)g.globalAlpha=.35;g.drawImage(dog,frame*256,row*256,256,256,x-66,base-jump-116,132,116);g.restore()}
+function barrier(x){g.save();g.translate(x,0);for(let j=0;j<3;j++){rect(-45,214-j*20,90,17,'#68432e');rect(-45,214-j*20,90,4,'#a27a50')}rect(-36,190,12,80,'#523625');rect(24,190,12,80,'#523625');g.restore()}
+function draw(){g.clearRect(0,0,960,540);stands();let dogX=335,base=425,cam=world-dogX;for(let i=0;i<24;i++){let xx=((i*97-world*.9)%1000+1000)%1000;oval(xx,477+i%3*8,2,1,'#9f805e')}for(const b of blocks){let sx=b.x-cam;if(sx>-100&&sx<1060)barrier(sx)}for(const s of snacks)if(!s.got){let sx=s.x-cam;if(sx>-20&&sx<980){oval(sx,base-s.y*.25,12,8,'#e9c36f');oval(sx-11,base-s.y*.25-4,5,6,'#f6d88f');oval(sx+11,base-s.y*.25-4,5,6,'#f6d88f')}}oval(dogX,base+2,38*(1-Math.min(.55,jump/300)),7,'#82664b');bull(175,base+5);milka(dogX,base);rect(0,520,960,20,'#8a6447')}
+function finish(win){live=false;key.left=key.right=key.jump=false;if(score>record){record=score;localStorage.setItem('milkaPamplonaBest',record)}ui();$('headline').textContent=win?'מילקה ניצחה!':'השור השיג את מילקה!';$('description').textContent='אספתם '+treats+' חטיפים וצברתם '+score+' נקודות.';$('start').textContent='לשחק שוב';$('overlay').style.display='grid'}
+function damage(){if(inv>0)return;inv=1.4;life--;if(life<=0)finish(false);ui()}
+function update(dt){t+=dt;inv=Math.max(0,inv-dt);speed=Math.max(180,Math.min(440,speed+((key.right?180:0)-(key.left?230:0))*dt));world+=speed*dt;score=Math.floor(world/10)+treats*10;if(key.jump&&ground){jv=690;ground=false}jv-=1750*dt;jump+=jv*dt;if(jump<=0){jump=0;jv=0;ground=true}for(const b of blocks){let sx=b.x-world+335;if(!b.hit&&sx<390&&sx>280&&jump<105){b.hit=true;damage()}}for(const s of snacks)if(!s.got&&Math.abs(s.x-world)<38&&jump+30>s.y-20){s.got=true;treats++;score+=10}if(world>14500)finish(true);draw();ui()}
+function loop(now){if(!live||paused)return;let dt=Math.min(.035,(now-last)/1000||0);last=now;update(dt);raf=requestAnimationFrame(loop)}
+function begin(){cancelAnimationFrame(raf);reset();live=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();raf=requestAnimationFrame(loop)}
+function hold(id,k){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);key[k]=true});['pointerup','pointercancel','lostpointercapture'].forEach(v=>el.addEventListener(v,()=>key[k]=false))}
+hold('slow','left');hold('fast','right');$('jump').addEventListener('pointerdown',e=>{e.preventDefault();key.jump=true});['pointerup','pointercancel','lostpointercapture'].forEach(v=>$('jump').addEventListener(v,()=>key.jump=false));
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')key.left=true;if(e.key==='ArrowRight'||e.key==='d')key.right=true;if(e.key==='ArrowUp'||e.key===' ')key.jump=true});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')key.left=false;if(e.key==='ArrowRight'||e.key==='d')key.right=false;if(e.key==='ArrowUp'||e.key===' ')key.jump=false});window.addEventListener('blur',()=>key.left=key.right=key.jump=false);
+$('start').addEventListener('click',begin);$('restart').addEventListener('click',begin);$('pause').addEventListener('click',()=>{if(!live)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused){cancelAnimationFrame(raf);key.left=key.right=key.jump=false}else{last=performance.now();raf=requestAnimationFrame(loop)}});$('sound').addEventListener('click',()=>{$('sound').textContent=$('sound').textContent.includes('צליל')?'♫ מושתק':'♫ צליל'});
+new ResizeObserver(resize).observe(stage);resize();reset();draw();
 })();
 </script></body></html>
