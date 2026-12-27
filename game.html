@@ -96,19 +96,19 @@ for(let i=0;i<44;i++){const x=i*2.8-5;makeCoral(scenery,x,-2.4-(i%4)*.3,-13-(i%3
 for(let i=0;i<30;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.045+(i%3)*.025,10,8),new THREE.MeshPhysicalMaterial({color:0xe2ffff,transparent:true,opacity:.42,roughness:.08,transmission:.4}));b.position.set(i*4%120,-2+(i%8),-7-(i%5));b.userData.phase=i*.7;scenery.add(b);bubbles.push(b)}
 }
 buildScenery();
-let active=false,paused=false,score=0,boneCount=0,lives=3,best=Number(localStorage.getItem('milkaDeepBlueBest')||0),vx=0,vy=0,onGround=false,worldX=2,camX=0,frame=0,last=0,clock=0,sound=true,level=1,bossHP=0;
+let active=false,paused=false,score=0,boneCount=0,lives=3,best=Number(localStorage.getItem('milkaDeepBlueBest')||0),vx=0,vy=0,onGround=false,worldX=2,camX=0,frame=0,last=0,clock=0,sound=true,level=1,bossHP=0,damageCooldown=0;
 const input={left:false,right:false};let boss=null;
 function ui(){$('lives').textContent='♥ '+lives;$('bones').textContent=boneCount;$('score').textContent=score;$('best').textContent=best;$('stageNo').textContent=String(level).padStart(2,'0')}
 function say(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1300)}
 function tone(freq){if(!sound)return;try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.stop(c.currentTime+.13);o.onended=()=>c.close()}catch{}}
 function clearInput(){input.left=input.right=false}
 function jump(){if(!active||paused)return;if(onGround){vy=9.6;onGround=false;tone(440)}}
-function resetWorld(){world.clear();world.add(dog);platforms.length=0;bones.length=0;enemies.length=0;const layout=[[0,8,0],[9,6,-.55],[17,8,0],[26,7,-.6],[35,8,0],[44,7,-.5],[53,9,0],[63,10,0]];layout.forEach(([x,w,y])=>makePlatform(x,y,w));[5,11,14,20,23,29,32,38,41,47,50,57,61,67].forEach((x,i)=>makeBone(x,2.1+(i%3)*.35));[13,25,39,50,59].forEach(makePlankton);worldX=2;dog.position.set(2,0,0);vx=vy=0;onGround=false;bossHP=0;$('boss').style.display='none'}
+function resetWorld(){world.clear();world.add(dog);platforms.length=0;bones.length=0;enemies.length=0;const layout=[[0,8,0],[9,6,-.55],[17,8,0],[26,7,-.6],[35,8,0],[44,7,-.5],[53,9,0],[63,10,0]];layout.forEach(([x,w,y])=>makePlatform(x,y,w));[5,11,14,20,23,29,32,38,41,47,50,57,61,67].forEach((x,i)=>makeBone(x,2.1+(i%3)*.35));[13,25,39,50,59].forEach(makePlankton);worldX=2;dog.position.set(2,0,0);vx=vy=0;onGround=false;damageCooldown=0;bossHP=0;$('boss').style.display='none';const gate=new THREE.Group();gate.position.set(69,.1,-.5);world.add(gate);const hoop=new THREE.Mesh(new THREE.TorusGeometry(1.15,.12,12,48),mat(0xf4c779,.3,.35));hoop.position.y=1.4;gate.add(hoop);const fruit=ell(gate,.53,mat(0xf0b64c,.45),0,1.4,0,1,1.2,.75);for(let i=0;i<5;i++){const leaf=ell(gate,.12,M.green,Math.cos(i*1.25)*.3,2.2+Math.sin(i*1.25)*.12,0,.5,1.8,.5);leaf.rotation.z=(i-2)*.24}}
 function start(){score=0;boneCount=0;lives=3;level=1;resetWorld();ui();active=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();tone(660)}
 function stop(won){active=false;clearInput();if(score>best){best=score;localStorage.setItem('milkaDeepBlueBest',String(best))}ui();$('modalTitle').innerHTML=won?'מילקה מצאה את האוצר!':'ננסה שוב, אלופה';$('modalText').textContent='נאספו '+boneCount+' עצמות · ניקוד '+score+'.';$('start').textContent='לשחק שוב';$('overlay').style.display='grid'}
-function hit(){lives--;tone(150);dog.position.y+=.35;vy=5;if(lives<=0)stop(false);ui()}
+function hit(){if(damageCooldown>0)return;damageCooldown=1.35;lives--;tone(150);dog.position.y+=.35;vy=5;if(lives<=0)stop(false);ui()}
 function update(dt){
-clock+=dt;const dir=(input.right?1:0)-(input.left?1:0);vx=THREE.MathUtils.damp(vx,dir*6.2,dir?10:12,dt);worldX+=vx*dt;worldX=Math.max(.6,worldX);dog.position.x=worldX;
+clock+=dt;damageCooldown=Math.max(0,damageCooldown-dt);const dir=(input.right?1:0)-(input.left?1:0);vx=THREE.MathUtils.damp(vx,dir*6.2,dir?10:12,dt);worldX+=vx*dt;worldX=Math.max(.6,worldX);dog.position.x=worldX;
 const oldY=dog.position.y;vy-=22*dt;dog.position.y+=vy*dt;onGround=false;
 for(const p of platforms){const l=p.x-p.w/2,r=p.x+p.w/2;if(worldX+.42>l&&worldX-.42<r&&vy<=0&&oldY>=p.y+.65&&dog.position.y<=p.y+.65){dog.position.y=p.y+.65;vy=0;onGround=true}}
 if(dog.position.y< -4){hit();dog.position.y=2;vy=0}
@@ -117,7 +117,7 @@ dog.userData.tail.rotation.z=Math.sin(clock*5)*.22;dog.rotation.z=THREE.MathUtil
 dog.position.z=Math.sin(clock*3)*.025;
 for(const b of bones){if(b.got)continue;b.g.rotation.y+=dt*1.6;b.g.position.y=b.y+Math.sin(clock*2+b.x)*.12;if(Math.abs(worldX-b.x)<.78&&Math.abs(dog.position.y+1-b.y)<1.1){b.got=true;b.g.visible=false;boneCount++;score+=10;tone(820)}}
 for(const e of enemies){if(!e.alive)continue;const dx=worldX-e.g.position.x;e.g.position.x=e.base+Math.sin(clock*.8+e.phase)*.7;e.g.position.y=.2+Math.sin(clock*3+e.phase)*.12;e.g.rotation.z=Math.sin(clock*2+e.phase)*.08;if(Math.abs(dx)<.8&&Math.abs(dog.position.y-e.g.position.y)<1.1){if(vy< -1&&dog.position.y>e.g.position.y+1){e.alive=false;e.g.visible=false;vy=7;score+=50;tone(950)}else if(Math.abs(dx)<.55)hit()}}
-camX=THREE.MathUtils.damp(camX,Math.max(0,worldX-5),4,dt);camera.position.set(camX+5,6.2,17);camera.lookAt(camX+5,1.3,-2);
+if(worldX>68){score+=100;stop(true);return}dog.visible=damageCooldown<=0||Math.floor(clock*12)%2===0;camX=THREE.MathUtils.damp(camX,Math.max(0,worldX-5),4,dt);camera.position.set(camX+5,6.2,17);camera.lookAt(camX+5,1.3,-2);
 scenery.position.x=camX*.2;
 for(const b of bubbles)b.position.y+=Math.sin(clock*1.5+b.userData.phase)*.001;
 ui();
