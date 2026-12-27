@@ -135,16 +135,22 @@ async function milkaSaveTasks(value){
 async function milkaReadTaskState(){
   if(!milkaDb||!milkaReady||milkaTaskPending)return;
   const revision=milkaTaskRevision;
-  const {data:row,error}=await milkaDb.from('milka_task_state').select('id,data,updated_at').eq('id','main').single();
+  // Use the exact same authoritative RPC as tasks.html (including Israel-day rollover).
+  const {data,error}=await milkaDb.rpc('milka_get_task_state');
   if(error)throw error;
-  if(!row||milkaTaskPending||revision!==milkaTaskRevision)return;
-  const incoming=Date.parse(row.updated_at||0)||0;
+  if(milkaTaskPending||revision!==milkaTaskRevision||!data)return;
+  const row=Array.isArray(data)?data[0]:data;
+  if(!row||!row.data)return;
+  const incoming=Date.parse(row.updated_at||0)||Date.now();
   if(incoming<milkaTaskRemoteVersion)return;
   milkaTaskRemoteVersion=incoming;
   const remote=row.data||{};
   if(JSON.stringify(remote)!==JSON.stringify(done)){
-    done=remote;localStorage.setItem('milkaDone',JSON.stringify(done));renderTasks();
+    done=remote;
+    localStorage.setItem('milkaDone',JSON.stringify(done));
   }
+  // Always refresh the home KPI from the authoritative task state.
+  renderTasks();
 }
 async function milkaPollTaskState(){
   if(!milkaDb||!milkaReady||document.visibilityState!=='visible'||milkaTaskPending||milkaTaskPollPromise)return;
