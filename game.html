@@ -18,11 +18,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.i
 @media(max-width:650px){.app{padding:9px;gap:9px}.stage{height:59svh;min-height:350px;max-height:690px;border-radius:18px}.stat{min-width:55px;padding:6px 8px}.stat b{font-size:14px}.stat span{font-size:8px}.control{width:55px;height:51px}.control.jump{width:88px}.identity strong{font-size:17px}.nav a,.nav button{padding:7px 9px}}
 </style></head>
 <body><main class="app">
-<header><div class="identity"><div class="mark">🐾</div><div><strong>MILKA</strong><small>PAMPLONA RUN · THE BULL CHASE</small></div></div><nav class="nav"><a href="./index.html">← האקדמיה</a><button id="sound">♫ צליל</button></nav></header>
+<header><div class="identity"><div class="mark">🐾</div><div><strong>MILKA</strong><small>POWER PAMPLONA · MILKA RUN</small></div></div><nav class="nav"><a href="./index.html">← האקדמיה</a><button id="sound">♫ צליל</button></nav></header>
 <div class="topline"><div class="stats"><div class="stat"><b id="life">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bone">0</b><span>חטיפים</span></div><div class="stat"><b id="points">0</b><span>ניקוד</span></div><div class="stat"><b id="record">0</b><span>שיא</span></div></div><div class="tools"><button id="pause">Ⅱ השהיה</button><button id="restart">↻ התחלה מחדש</button></div></div>
 <section class="stage" id="stage"><canvas id="game"></canvas><div class="boss" id="boss"><small>PLANKTON · BOSS</small><div><i id="bossFill"></i></div></div><div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A GAME MADE FOR MILKA</div><h1 id="headline">המסע של מילקה<br>מתחיל כאן</h1><p id="description">רוצו ברחובות פמפלונה! התחמקו ממחסומים, אספו חטיפים וברחו מהשור שרודף אחריכם.</p><button class="primary" id="start">מתחילים לשחק</button></div></div></section>
 <div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">◀ האטה · ▶ האצה<br>קפיצה מעל מחסומים</div><button class="control jump" id="jump">קפיצה ↑</button></div>
-<footer class="foot"><span>PAMPLONA · SPAIN ♥</span><span>2D SIDE-SCROLL · CLASSIC CHASE</span></footer>
+<footer class="foot"><span>PAMPLONA, SPAIN · THE BULL RUN</span><span>2D SIDE-SCROLL · CLASSIC CHASE</span></footer>
 </main>
 <script>
 (()=>{const $=id=>document.getElementById(id),c=$('game'),stage=$('stage'),g=c.getContext('2d');let W=960,H=540,dpr=1,raf=0,last=0,live=false,paused=false,world=0,speed=300,jump=0,jv=0,ground=true,life=3,score=0,treats=0,record=+(localStorage.getItem('milkaPamplonaBest')||0),inv=0,t=0;const key={left:false,right:false,jump:false};let blocks=[],snacks=[];const dog=new Image();dog.src='./milka-sprites.svg';
@@ -31,7 +31,35 @@ function ui(){$('life').textContent='♥ '+life;$('bone').textContent=treats;$('
 function reset(){world=0;speed=300;jump=0;jv=0;ground=true;life=3;score=0;treats=0;inv=0;t=0;blocks=[];snacks=[];for(let i=0;i<32;i++){blocks.push({x:850+i*470+(i%3)*85,hit:false});if(i%2===0)snacks.push({x:1080+i*470,y:300+(i%3)*42,got:false})}ui()}
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
 function oval(x,y,rx,ry,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
-function stands(){rect(0,0,960,540,'#a8c9d5');rect(0,0,960,190,'#a92831');rect(0,183,960,9,'#f1e4d1');for(let row=0;row<5;row++)for(let i=-2;i<90;i++){let xx=((i*31-world*(.07+row*.014))%1000+1000)%1000-20,yy=27+row*31;let col=['#f3e8d8','#34353a','#a83b3b','#536b6d','#d4ad75','#eee9df'][(i*7+row*3+600)%6];oval(xx,yy,5,7,col);rect(xx-5,yy+6,10,13,col)}rect(0,185,960,8,'#f1e4d1');rect(0,193,960,15,'#b42a30');rect(0,208,960,7,'#f0e4d3');rect(0,215,960,325,'#c5a47b');rect(0,215,960,5,'#e0c49d');for(let i=0;i<12;i++){let x=((i*105-world*.18)%1060+1060)%1060-50;rect(x,193,3,22,'#dfd3c0')}}
+function stands(){
+ // Pamplona bullring: layered red-and-white stands, crowd silhouettes and arena rail.
+ rect(0,0,960,540,'#c9dce0');
+ rect(0,0,960,202,'#a92730');
+ // upper seating tiers with depth and alternating painted bands
+ for(let tier=0;tier<5;tier++){
+   const top=12+tier*34;
+   rect(0,top+26,960,7,tier%2?'#7f2029':'#f1dfc9');
+   for(let i=-3;i<76;i++){
+     const x=((i*39-world*(.045+tier*.012))%1010+1010)%1010-25;
+     const y=top+8+(i%3)*1.5;
+     const shirt=['#eee5d7','#292e32','#b8b2a5','#9f3035','#d5b17a','#52676a','#f7eee0'][(i*13+tier*7+700)%7];
+     // shoulders and torso
+     rect(x-7,y+8,14,14,shirt);
+     oval(x,y,6.2,7.2,['#c58c6d','#e1b99a','#a66f53','#e5c3a7'][(i*5+tier*3+800)%4]);
+     // raised cheering arms
+     if((i+tier)%5===0){g.strokeStyle=shirt;g.lineWidth=3;g.beginPath();g.moveTo(x-5,y+9);g.lineTo(x-10,y-1);g.moveTo(x+5,y+9);g.lineTo(x+11,y-3);g.stroke()}
+   }
+ }
+ // stadium fascia and white/red safety rails
+ rect(0,190,960,8,'#f4e8d7');rect(0,198,960,13,'#a51f29');rect(0,211,960,7,'#f7ead6');
+ for(let x=0;x<960;x+=92){rect(x,197,3,17,'#e8d8c6')}
+ // sandy arena with subtle perspective and edge curb
+ g.fillStyle='#c4a47c';g.beginPath();g.moveTo(0,218);g.lineTo(960,218);g.lineTo(960,520);g.lineTo(0,520);g.closePath();g.fill();
+ g.fillStyle='#d1b18a';g.beginPath();g.moveTo(0,218);g.lineTo(960,218);g.lineTo(960,520);g.lineTo(0,520);g.closePath();g.fill();
+ rect(0,216,960,5,'#eee0c9');rect(0,520,960,20,'#896448');rect(0,516,960,5,'#a47a54');
+ // sparse sand flecks scroll slowly to sell forward motion
+ for(let i=0;i<48;i++){const x=((i*137-world*.72)%1000+1000)%1000;const y=255+(i*47)%245;oval(x,y,1.2+(i%3)*.5,1,'#ad8e6b')}
+}
 function bull(x,base){g.save();g.translate(x,base);g.fillStyle='#30231e';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(-55,-40);g.quadraticCurveTo(-94,-75,-105,-48+Math.sin(t*13)*7);g.stroke();oval(-5,-43,72,43,'#33251f');oval(53,-58,37,31,'#33251f');oval(80,-41,25,17,'#50382e');g.strokeStyle='#eee0c5';g.lineWidth=7;g.beginPath();g.moveTo(43,-79);g.quadraticCurveTo(24,-105,7,-91);g.moveTo(66,-79);g.quadraticCurveTo(85,-105,101,-91);g.stroke();oval(67,-60,4,5,'#f7e8ce');oval(68,-60,2,3,'#171311');oval(91,-40,4,3,'#171311');for(let i=0;i<4;i++){let xx=-48+i*29,p=t*14+i*Math.PI,sw=Math.sin(p)*13;g.strokeStyle='#2c211d';g.lineWidth=12;g.beginPath();g.moveTo(xx,-16);g.lineTo(xx+sw,10);g.lineTo(xx+sw+Math.sin(p)*6,31);g.stroke();rect(xx+sw-7,28,15,6,'#1d1715')}g.restore()}
 function milka(x,base){if(!dog.complete||!dog.naturalWidth){oval(x,base-35,35,26,'#fff0dc');oval(x+20,base-65,27,27,'#fff5e9');oval(x+8,base-68,7,11,'#80513f');oval(x+30,base-68,5,8,'#30231e');return}let frame=Math.floor(t*10)%4,row=jump>2?1:0;g.save();if(inv>0&&Math.floor(t*15)%2)g.globalAlpha=.35;g.drawImage(dog,frame*256,row*256,256,256,x-66,base-jump-116,132,116);g.restore()}
 function barrier(x){g.save();g.translate(x,0);for(let j=0;j<3;j++){rect(-45,214-j*20,90,17,'#68432e');rect(-45,214-j*20,90,4,'#a27a50')}rect(-36,190,12,80,'#523625');rect(24,190,12,80,'#523625');g.restore()}
