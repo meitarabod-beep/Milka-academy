@@ -29,11 +29,13 @@ async function getSession(){const {data,error}=await client.auth.getSession();if
 async function readCloud(){
  if(!session||pending)return;
  const myRev=revision;
- const {data,error}=await client.from('milka_task_state').select('id,data,updated_at').eq('id','main').single();
+ const {data,error}=await client.rpc('milka_get_task_state');
  if(error)throw error;
  if(pending||myRev!==revision||!data)return;
- state=data.data||{};render();
- status('נטען מהענן · '+new Date(data.updated_at).toLocaleTimeString('he-IL')+' · '+tasks.reduce((n,_,i)=>n+(state[i]===true?1:0),0)+'/'+tasks.length+' הושלמו 💗');
+ const row=Array.isArray(data)?data[0]:data;
+ if(!row||!row.data)throw new Error('הענן לא החזיר נתוני משימות');
+ state=row.data;render();
+ status('נטען ישירות מהענן · '+new Date(row.updated_at).toLocaleTimeString('he-IL')+' · '+tasks.reduce((n,_,i)=>n+(state[i]===true?1:0),0)+'/'+tasks.length+' הושלמו 💗');
 }
 function refresh(){
  if(readInFlight)return readInFlight;
@@ -58,7 +60,7 @@ async function saveTask(index,done){
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const next={...state};const i=Number(b.dataset.i);next[i]=!next[i];saveTask(i,next[i])});
 $('refresh').addEventListener('click',()=>refresh());
 $('retry').addEventListener('click',async()=>{try{await getSession();await refresh()}catch(e){status('שגיאת חיבור: '+e.message,true)}});
-async function start(){try{if(!await getSession())return;await refresh();channel=client.channel('milka-task-screen-v1').on('postgres_changes',{event:'*',schema:'public',table:'milka_task_state'},payload=>{if(pending||!payload.new)return;state=payload.new.data||{};render();status('עודכן בזמן אמת 💗')}).subscribe(st=>{if(st==='SUBSCRIBED')status('מחובר · סנכרון חי פעיל 💗');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('החיבור החי מתחדש; בדיקה אוטומטית פעילה.')});setInterval(()=>{if(document.visibilityState==='visible'&&!pending)refresh()},5000)}catch(e){status('שגיאה: '+e.message,true)}}
+async function start(){try{if(!await getSession())return;await refresh();channel=client.channel('milka-task-screen-v1').on('postgres_changes',{event:'*',schema:'public',table:'milka_task_state'},payload=>{if(pending||!payload.new)return;refresh()}).subscribe(st=>{if(st==='SUBSCRIBED')status('מחובר · סנכרון חי פעיל 💗');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')status('החיבור החי מתחדש; בדיקה אוטומטית פעילה.')});setInterval(()=>{if(document.visibilityState==='visible'&&!pending)refresh()},5000)}catch(e){status('שגיאה: '+e.message,true)}}
 start();
 </script>
 </body></html>
