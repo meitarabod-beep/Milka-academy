@@ -21,14 +21,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.i
 <header><div class="identity"><div class="mark">🐾</div><div><strong>MILKA</strong><small>POWER PAMPLONA · MILKA RUN</small></div></div><nav class="nav"><a href="./index.html">← האקדמיה</a><button id="sound">♫ צליל</button></nav></header>
 <div class="topline"><div class="stats"><div class="stat"><b id="life">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bone">0</b><span>חטיפים</span></div><div class="stat"><b id="points">0</b><span>ניקוד</span></div><div class="stat"><b id="record">0</b><span>שיא</span></div></div><div class="tools"><button id="pause">Ⅱ השהיה</button><button id="restart">↻ התחלה מחדש</button></div></div>
 <section class="stage" id="stage"><canvas id="game"></canvas><div class="boss" id="boss"><small>PLANKTON · BOSS</small><div><i id="bossFill"></i></div></div><div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A GAME MADE FOR MILKA</div><h1 id="headline">המסע של מילקה<br>מתחיל כאן</h1><p id="description">רוצו ברחובות פמפלונה! התחמקו ממחסומים, אספו חטיפים וברחו מהשור שרודף אחריכם.</p><button class="primary" id="start">מתחילים לשחק</button></div></div></section>
-<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">◀ תנועה אחורה · ▶ ריצה קדימה<br>קפיצה מעל מחסומים</div><button class="control jump" id="jump">קפיצה ↑</button></div>
-<footer class="foot"><span>PAMPLONA, SPAIN · THE BULL RUN</span><span>2D CARTOON · POWER PAMPLONA STYLE</span></footer>
+<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">◀ האטה · ▶ ריצה קדימה<br>קפיצה: לחצו כשהמחסום מתקרב</div><button class="control jump" id="jump">קפיצה ↑</button></div>
+<footer class="foot"><span>PAMPLONA, SPAIN · THE BULL RUN</span><span>POWER PAMPLONA · MILKA RUN</span></footer>
 </main>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),stage=$('stage');
 const W=960,H=540,ground=438;
-let running=false,paused=false,raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,record=+(localStorage.getItem('milkaPamplonaBest')||0),jumpY=0,vy=0,onGround=true,gap=260,inv=0;
+let running=false,paused=false,raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,record=+(localStorage.getItem('milkaPamplonaBest')||0),jumpY=0,vy=0,onGround=true,gap=300,inv=0;
 const keys={left:false,right:false};let obstacles=[],treats=[];
 const dogImg=new Image();dogImg.src='./milka-sprites.svg';let dogReady=false;dogImg.onload=()=>{dogReady=true;draw()};
 function fit(){const r=stage.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);draw()}
@@ -70,7 +70,7 @@ function drawBull(x,y){ctx.save();ctx.translate(x,y); // galloping dark bull, fa
  ctx.strokeStyle='#eee0bf';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(49,-102);ctx.quadraticCurveTo(53,-134,79,-129);ctx.stroke();ctx.beginPath();ctx.moveTo(18,-107);ctx.quadraticCurveTo(5,-137,-17,-125);ctx.stroke();
  ellipse(54,-91,5,6,'#e8d6bc');ellipse(74,-76,4,4,'#f5eee2');ellipse(75,-76,2,3,'#171312');
  ctx.restore()}
-function drawDog(x,y){const size=154,frame=Math.floor(time*10)%8,sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
+function drawDog(x,y){const size=132,frame=Math.floor(time*10)%8,sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
  if(dogReady){ctx.save();if(inv>0&&Math.floor(time*18)%2)ctx.globalAlpha=.35;ctx.drawImage(dogImg,sx,sy,256,256,x-size/2,y-size+10,size,size);ctx.restore()}
  else {ellipse(x,y-65,42,42,'#f3e7d4');ellipse(x-30,y-72,15,29,'#815740');ellipse(x+30,y-72,15,29,'#815740')}
  ellipse(x,y+2,47,8,'#6b5845aa')}
@@ -79,7 +79,7 @@ function draw(){
  // barricades, collectible bones
  for(const o of obstacles){const x=o.x-world;if(x>-100&&x<1050)barrier(x)}
  for(const t of treats){const x=t.x-world;if(!t.got&&x>-30&&x<990){ctx.save();ctx.translate(x,t.y);ctx.rotate(Math.sin(time*3)*.12);ellipse(-11,0,9,7,'#f2d17b');ellipse(11,0,9,7,'#f2d17b');rect(-13,-4,26,8,'#f2d17b');ellipse(-22,0,6,6,'#f2d17b');ellipse(22,0,6,6,'#f2d17b');ctx.restore()}}
- const dogX=405,dogBase=ground-jumpY;drawBull(dogX-gap,ground+1);drawDog(dogX,dogBase);
+ const dogX=405,dogBase=ground-jumpY;drawBull(dogX-gap-55,ground+1);drawDog(dogX,dogBase);
  // simple distance indicator
  rect(22,18,160,7,'#6b2630');rect(22,18,Math.max(0,160*(1-gap/300)),7,'#f3d69b');
 }
@@ -87,17 +87,17 @@ function finish(win){running=false;keys.left=keys.right=false;if(score>record){r
 function hit(){if(inv>0)return;inv=1.3;lives--;if(lives<=0){finish(false)}ui()}
 function update(dt){time+=dt;inv=Math.max(0,inv-dt);
  const moving=keys.right&&!paused;
- if(moving){world+=285*dt;gap=Math.min(300,gap+12*dt);score+=Math.floor(18*dt)}
- else gap=Math.max(55,gap-27*dt);
- if(keys.left){world=Math.max(0,world-175*dt);gap=Math.max(55,gap-12*dt)}
- if(jumpY>0||!onGround){vy-=1900*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;onGround=true}}
- for(const o of obstacles){const x=o.x-world;if(!o.hit&&Math.abs(x-405)<83){if(jumpY<102){o.hit=true;hit()}else{o.hit=true;score+=50}}}
+ if(moving){world+=285*dt;gap=Math.min(390,gap+34*dt);score+=Math.floor(18*dt)}
+ else gap=Math.max(65,gap-19*dt);
+ if(keys.left){world=Math.max(0,world-175*dt);gap=Math.max(65,gap-14*dt)}
+ if(jumpY>0||!onGround){vy-=1800*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;onGround=true}}
+ for(const o of obstacles){const x=o.x-world;if(!o.hit&&Math.abs(x-405)<83){if(jumpY<112){o.hit=true;hit()}else{o.hit=true;score+=50}}}
  for(const t of treats){if(!t.got&&Math.abs(t.x-world-405)<54&&Math.abs(t.y-(ground-jumpY-80))<115){t.got=true;bones++;score+=100}}
  if(gap<=56)finish(false);if(world>obstacles[obstacles.length-1].x+600)finish(true);ui()
 }
 function loop(now){if(!running||paused)return;const dt=Math.min(.033,(now-last)/1000||0);last=now;update(dt);draw();raf=requestAnimationFrame(loop)}
 function start(){reset();running=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();raf=requestAnimationFrame(loop)}
-function pressJump(){if(!running||paused)return;if(onGround){vy=790;onGround=false}}
+function pressJump(){if(!running||paused)return;if(onGround){vy=900;onGround=false}}
 function hold(id,k){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);keys[k]=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))}
 hold('slow','left');hold('fast','right');$('jump').addEventListener('pointerdown',e=>{e.preventDefault();pressJump()});
 window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key===' ')pressJump()});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});window.addEventListener('blur',()=>keys.left=keys.right=false);
