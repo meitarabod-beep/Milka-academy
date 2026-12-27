@@ -25,46 +25,55 @@ ctx.fillStyle='#fff7';for(let i=0;i<5;i++){let x=((i*245-camera*.15)%(W+160)+W+1
 for(let i=0;i<9;i++){let x=((i*150-camera*.35)%(W+100)+W+100)%(W+100)-50;ctx.fillStyle=['#79b887','#6ba77b','#8fc58d'][i%3];ctx.beginPath();ctx.arc(x,365,95,Math.PI,0);ctx.fill()}
 }
 function drawDog(x,y){
+ // Animated hand-drawn Shih Tzu inspired by Milka's real coat and markings.
  ctx.save();ctx.translate(x,y);
- const moving=Math.abs(player.vx)>5,air=!player.on,phase=player.frame*13;
- const bob=air?Math.sin(player.frame*8)*2:(moving?Math.abs(Math.sin(phase))*3:Math.sin(player.frame*2.8)*1.2);
- ctx.translate(0,bob);
- // fluffy curled tail
- ctx.fillStyle='#c99a70';ctx.beginPath();ctx.arc(17,27,13,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.arc(14,21,9,0,Math.PI*2);ctx.fill();
- // body silhouette and cream coat
- ctx.fillStyle='#b98258';ctx.beginPath();ctx.ellipse(42,43,34,24,-.08,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.ellipse(43,39,32,23,-.08,0,Math.PI*2);ctx.fill();
- // brown saddle patch like Milka's back
- ctx.fillStyle='#b77d52';ctx.beginPath();ctx.ellipse(30,30,19,13,-.55,0,Math.PI*2);ctx.fill();
- // chest fluff
- ctx.fillStyle='#fff7e9';ctx.beginPath();ctx.ellipse(60,46,19,17,.15,0,Math.PI*2);ctx.fill();
- // paws animate
- const legSwing=moving&&!air?Math.sin(phase)*5:0;
- for(const px of [24,48,62]){ctx.fillStyle='#f4dfc7';ctx.beginPath();ctx.ellipse(px,60+(px===24?legSwing:-legSwing),9,7,0,0,Math.PI*2);ctx.fill()}
- // head, oversized puppy proportions
- ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.arc(54,23,30,0,Math.PI*2);ctx.fill();
- // forehead warm patch and distinctive dark ear/eye side
- ctx.fillStyle='#bd865e';ctx.beginPath();ctx.ellipse(40,7,15,12,-.55,0,Math.PI*2);ctx.fill();
- // ears hang low
- ctx.fillStyle='#583c35';ctx.beginPath();ctx.ellipse(29,25,11,23,-.28,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#76503f';ctx.beginPath();ctx.ellipse(80,28,10,22,.25,0,Math.PI*2);ctx.fill();
- // cream muzzle and cheeks
- ctx.fillStyle='#fff8ed';ctx.beginPath();ctx.ellipse(60,36,23,16,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f0d7c5';ctx.beginPath();ctx.ellipse(46,39,11,9,0,0,Math.PI*2);ctx.fill();
- // eye patch and eyes
- ctx.fillStyle='#49332e';ctx.beginPath();ctx.ellipse(42,22,12,14,-.2,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#2d2525';ctx.beginPath();ctx.arc(44,23,4.3,0,Math.PI*2);ctx.arc(68,23,4.3,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(45,21.5,1.4,0,Math.PI*2);ctx.arc(69,21.5,1.4,0,Math.PI*2);ctx.fill();
- // nose and tiny smile
+ const running=Math.abs(player.vx)>8&&!player.on?false:Math.abs(player.vx)>8;
+ const phase=player.frame*13,air=!player.on;
+ const bounce=air?-3:running?Math.abs(Math.sin(phase))*3:Math.sin(player.frame*2.4)*1.2;
+ ctx.translate(0,bounce);
+ // soft ground shadow
+ ctx.save();ctx.globalAlpha=air?.13:.22;ctx.fillStyle='#624c48';ctx.beginPath();ctx.ellipse(48,70+(air?10:0),air?21:35,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // tail and fluffy body
+ ctx.fillStyle='#9d6948';ctx.beginPath();ctx.arc(15,27,13,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.arc(12,21,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f7e8d2';ctx.beginPath();ctx.ellipse(43,43,34,23,-.06,0,Math.PI*2);ctx.fill();
+ // broad warm-brown saddle patch on back, like Milka
+ ctx.fillStyle='#ad7650';ctx.beginPath();ctx.ellipse(29,31,20,14,-.55,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#c28d65';ctx.beginPath();ctx.ellipse(25,25,11,8,-.65,0,Math.PI*2);ctx.fill();
+ // belly, chest and layered fur tufts
+ ctx.fillStyle='#fff8ec';ctx.beginPath();ctx.ellipse(51,47,23,17,.1,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<8;i++){let xx=24+i*7;ctx.fillStyle=i%2?'#fff5e5':'#f1dfc9';ctx.beginPath();ctx.ellipse(xx,52+Math.sin(i*1.8)*3,6,8,.2,0,Math.PI*2);ctx.fill()}
+ // paws with a little run cycle
+ const swing=running?Math.sin(phase)*6:0;
+ [[25,swing],[45,-swing],[62,swing*.65]].forEach(([px,dy])=>{ctx.fillStyle='#f1dfc9';ctx.beginPath();ctx.ellipse(px,62+dy,9,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff8ed';ctx.beginPath();ctx.arc(px-2,60+dy,4,0,Math.PI*2);ctx.fill()});
+ // oversized round puppy head
+ ctx.fillStyle='#fff0d9';ctx.beginPath();ctx.ellipse(54,23,30,29,-.04,0,Math.PI*2);ctx.fill();
+ // brown crown patch, with soft irregular edges
+ ctx.fillStyle='#bd865e';ctx.beginPath();ctx.ellipse(39,8,15,12,-.55,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d3a17b';ctx.beginPath();ctx.ellipse(34,9,8,7,-.5,0,Math.PI*2);ctx.fill();
+ // long dark floppy ears
+ ctx.fillStyle='#4e3732';ctx.beginPath();ctx.ellipse(28,29,11,23,-.28,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#68483c';ctx.beginPath();ctx.ellipse(80,29,10,22,.25,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#8a5c48';ctx.beginPath();ctx.ellipse(28,35,6,12,-.28,0,Math.PI*2);ctx.fill();
+ // creamy muzzle and eye mask
+ ctx.fillStyle='#fff8ed';ctx.beginPath();ctx.ellipse(59,36,23,16,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d8ad8a';ctx.beginPath();ctx.ellipse(45,39,10,8,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#65483d';ctx.beginPath();ctx.ellipse(43,22,12,14,-.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#2b2424';ctx.beginPath();ctx.arc(44,23,4.3,0,Math.PI*2);ctx.arc(68,23,4.3,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(45.3,21.5,1.4,0,Math.PI*2);ctx.arc(69.3,21.5,1.4,0,Math.PI*2);ctx.fill();
+ // black button nose and tiny smile
  ctx.fillStyle='#292324';ctx.beginPath();ctx.moveTo(57,34);ctx.quadraticCurveTo(64,29,70,34);ctx.quadraticCurveTo(65,42,57,34);ctx.fill();
  ctx.strokeStyle='#916b62';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(63,40);ctx.quadraticCurveTo(58,46,53,41);ctx.stroke();
- // little collar
+ // rosy tear shading around the eyes
+ ctx.fillStyle='#d99b82';ctx.globalAlpha=.38;ctx.beginPath();ctx.ellipse(43,32,9,3,.2,0,Math.PI*2);ctx.ellipse(69,32,8,3,-.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ // pink collar and tag
  ctx.strokeStyle='#ed87ad';ctx.lineWidth=5;ctx.beginPath();ctx.arc(58,48,15,.3,2.7);ctx.stroke();
  ctx.fillStyle='#f5b6cd';ctx.beginPath();ctx.arc(62,58,5,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#fff';ctx.font='bold 5px Heebo';ctx.textAlign='center';ctx.fillText('M',62,60);
- // fur tufts around cheeks and head for soft silhouette
- ctx.fillStyle='#fff3df';for(let i=0;i<11;i++){let a=Math.PI*.12+i*Math.PI*.76/10;let xx=54+Math.cos(a)*28,yy=24+Math.sin(a)*27;ctx.beginPath();ctx.arc(xx,yy,5.2,0,Math.PI*2);ctx.fill()}
+ // fluffy crown tufts
+ ctx.fillStyle='#fff4e4';for(let i=0;i<9;i++){let xx=35+i*5.2,yy=2+Math.sin(i*1.2)*3;ctx.beginPath();ctx.arc(xx,yy,5.3,0,Math.PI*2);ctx.fill()}
+ // occasional happy tongue while running
+ if(running&&Math.sin(phase)>0.75){ctx.fillStyle='#f08aa7';ctx.beginPath();ctx.ellipse(63,45,3,5,0,0,Math.PI*2);ctx.fill()}
  ctx.restore();
 }
 function drawBone(x,y){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(performance.now()/250+x)*.15);ctx.fillStyle='#fff8df';ctx.strokeStyle='#e6ae51';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-5);ctx.arc(-17,-8,6,0,Math.PI*2);ctx.arc(-17,3,6,0,Math.PI*2);ctx.lineTo(14,5);ctx.arc(17,8,6,0,Math.PI*2);ctx.arc(17,-3,6,0,Math.PI*2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
