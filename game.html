@@ -2,138 +2,101 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#071c2b"><title>MILKA — The Deep Blue</title>
+<meta name="theme-color" content="#071923"><title>Milka: Ocean Run</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap');
-:root{--ink:#f4f5f2;--muted:#a9c2c9;--gold:#ffd27b;--glass:rgba(7,26,40,.72);--line:rgba(202,239,239,.18)}
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;min-height:100%;background:#061725;color:var(--ink);font-family:Heebo,Arial;overflow-x:hidden;overscroll-behavior:none}
-body{min-height:100svh}.shell{width:min(1440px,100%);margin:auto;padding:clamp(10px,2vw,24px);min-height:100svh;display:flex;flex-direction:column;gap:14px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px}.paw{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#f7d9b0,#d99578);color:#402d2b;font-size:25px;box-shadow:0 8px 28px #0005}.brand h1{font-size:clamp(18px,3vw,27px);line-height:1;margin:0;font-weight:900;letter-spacing:.06em}.brand p{margin:5px 0 0;color:var(--muted);font-size:11px;letter-spacing:.15em}.toplinks{display:flex;gap:8px}.toplinks a,.toplinks button{color:#eaf7f5;text-decoration:none;border:1px solid var(--line);background:#ffffff0b;border-radius:12px;padding:9px 13px;font:700 12px Heebo}
-.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{min-width:76px;padding:7px 12px;border:1px solid var(--line);background:var(--glass);border-radius:13px;backdrop-filter:blur(14px)}.stat b{font-size:17px;display:block;line-height:1.2}.stat span{font-size:10px;color:var(--muted);letter-spacing:.08em}
-.actions{display:flex;gap:7px}.actions button{border:1px solid var(--line);background:#ffffff0b;color:var(--ink);border-radius:12px;padding:9px 12px;font:700 12px Heebo}
-.stage{position:relative;flex:1;min-height:420px;border-radius:25px;overflow:hidden;border:1px solid #a5e4e344;background:#0c5268;box-shadow:0 22px 80px #0007,inset 0 0 0 1px #ffffff12}
-canvas{display:block;width:100%;height:100%;min-height:420px;touch-action:none;outline:0}
-.stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#031c2c44,transparent 22%,transparent 78%,#031c2c66)}
-.boss{position:absolute;z-index:2;top:18px;left:50%;transform:translateX(-50%);width:min(340px,65%);display:none;color:#fff;text-shadow:0 2px 8px #001}.boss label{font-size:11px;font-weight:800;letter-spacing:.16em}.bar{height:7px;margin-top:5px;border-radius:9px;background:#071c2b99;overflow:hidden;border:1px solid #ffffff66}.bar i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#f3a35e,#f8df87);transition:width .2s}
-.toast{position:absolute;z-index:3;top:18px;right:18px;color:#efffff;background:#061d2dbb;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
-.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}.pad{display:flex;gap:9px}.control{width:58px;height:54px;border:1px solid #c5eeee44;border-radius:17px;background:linear-gradient(145deg,#174a5b,#0a2a3a);color:#f3ffff;font-size:23px;box-shadow:0 8px 20px #0004;touch-action:none}.control:active{transform:scale(.96);background:#24647a}.jump{width:78px;background:linear-gradient(145deg,#d9a46e,#9b624e);border-color:#ffe1b366;color:#201d1b;font-size:14px;font-weight:900}.help{font-size:11px;color:var(--muted);text-align:center;line-height:1.6}
-.overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(120deg,#041724c9,#062e40a8);backdrop-filter:blur(7px)}.modal{width:min(440px,100%);padding:28px;border:1px solid #d9f4ef44;border-radius:24px;background:linear-gradient(145deg,#123849f2,#081d2af5);box-shadow:0 30px 90px #0009;text-align:center}.eyebrow{font-size:10px;color:#b6d7d4;letter-spacing:.25em;font-weight:800}.modal h2{font-size:clamp(25px,5vw,38px);line-height:1.08;margin:10px 0;color:#fff1d5}.modal p{color:#c4d7d7;font-size:13px;line-height:1.8;margin:0 auto 20px;max-width:330px}.cta{border:0;border-radius:14px;padding:13px 25px;background:linear-gradient(110deg,#f2d18b,#d99c68);color:#30251e;font:900 15px Heebo;box-shadow:0 9px 25px #0005}.footer{display:flex;justify-content:space-between;color:#819fa8;font-size:10px;gap:10px}
-@media(min-width:850px){.stage{height:min(66vh,760px);min-height:500px}.shell{height:100svh}.hud{margin-bottom:2px}}
-@media(max-width:620px){.shell{padding:10px;gap:10px}.toplinks a,.toplinks button{padding:8px 10px}.brand p{letter-spacing:.04em}.paw{width:38px;height:38px}.stat{min-width:62px;padding:6px 9px}.stat b{font-size:15px}.stat span{font-size:9px}.stage{min-height:54svh;max-height:66svh;border-radius:19px}canvas{min-height:54svh}.controls{padding:2px 2px}.control{width:53px;height:51px}.jump{width:73px}.footer{font-size:9px}}
+:root{--ink:#f5f4ed;--muted:#a8bec0;--gold:#eecb8c;--glass:rgba(7,25,36,.78);--line:rgba(210,239,232,.17)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#071923;color:var(--ink);font-family:Heebo,Arial;overscroll-behavior:none}
+body{min-height:100svh}.app{max-width:1440px;margin:auto;padding:clamp(10px,2vw,22px);min-height:100svh;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}.identity{display:flex;align-items:center;gap:11px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#f3d9b2,#bb8669);display:grid;place-items:center;color:#2c2421;font-size:24px;box-shadow:0 8px 24px #0005}.identity strong{font-size:20px;letter-spacing:.12em;display:block;line-height:1}.identity small{font-size:9px;letter-spacing:.2em;color:var(--muted)}.nav{display:flex;gap:7px}.nav a,.nav button{border:1px solid var(--line);background:#ffffff0b;color:#edf5ef;text-decoration:none;border-radius:11px;padding:8px 12px;font:700 12px Heebo}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.stats{display:flex;gap:7px;flex-wrap:wrap}.stat{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:7px 11px;min-width:67px;backdrop-filter:blur(12px)}.stat b{display:block;font-size:16px;line-height:1.2}.stat span{font-size:9px;color:var(--muted);letter-spacing:.08em}.tools{display:flex;gap:7px}.tools button{border:1px solid var(--line);background:#ffffff0b;color:#eff5ed;border-radius:11px;padding:8px 12px;font:700 12px Heebo}
+.stage{position:relative;flex:1;min-height:410px;height:min(68vh,760px);border:1px solid #a4d7d033;border-radius:23px;overflow:hidden;background:#0b4353;box-shadow:0 24px 75px #0008}.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.boss{position:absolute;z-index:2;top:17px;left:50%;transform:translateX(-50%);width:min(300px,65%);display:none;text-align:center;text-shadow:0 2px 7px #000}.boss small{font-size:10px;letter-spacing:.18em;font-weight:900}.boss div{height:6px;background:#061923aa;border-radius:9px;overflow:hidden;margin-top:5px}.boss i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d98b69,#f2d28d)}
+.overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:18px;background:#031621b9;backdrop-filter:blur(8px)}.modal{width:min(430px,100%);padding:28px;border:1px solid #d5e7d344;border-radius:23px;background:linear-gradient(145deg,#163b47f5,#091e2af5);text-align:center;box-shadow:0 30px 90px #0009}.eyebrow{font-size:9px;letter-spacing:.25em;color:#c3d7c9;font-weight:800}.modal h1{font-size:clamp(26px,5vw,38px);line-height:1.1;color:#f4dfbb;margin:12px 0}.modal p{font-size:13px;line-height:1.8;color:#c0d0cb;margin:0 auto 20px;max-width:330px}.primary{border:0;border-radius:13px;padding:13px 24px;background:linear-gradient(110deg,#efd49a,#c78f6b);color:#29231f;font:900 15px Heebo}
+.controlrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.controls{display:flex;gap:9px}.control{width:62px;height:54px;border:1px solid #d4e9dc44;border-radius:16px;background:linear-gradient(145deg,#164454,#0b2936);color:#eff9f1;font:800 20px Heebo;touch-action:none;box-shadow:0 8px 20px #0005}.control:active{transform:scale(.96)}.control.jump{width:102px;background:linear-gradient(145deg,#e6c58c,#b97b5c);color:#30231d;border-color:#f9e1b766;font-size:15px}.instructions{font-size:10px;color:var(--muted);line-height:1.6;text-align:center}.foot{display:flex;justify-content:space-between;color:#77939a;font-size:9px;letter-spacing:.06em}
+@media(max-width:650px){.app{padding:9px;gap:9px}.stage{height:59svh;min-height:350px;max-height:690px;border-radius:18px}.stat{min-width:55px;padding:6px 8px}.stat b{font-size:14px}.stat span{font-size:8px}.control{width:55px;height:51px}.control.jump{width:88px}.identity strong{font-size:17px}.nav a,.nav button{padding:7px 9px}}
 </style></head>
-<body><main class="shell">
-<header class="top"><div class="brand"><div class="paw">🐾</div><div><h1>MILKA</h1><p>THE DEEP BLUE · AN UNDERWATER ADVENTURE</p></div></div><nav class="toplinks"><a href="./index.html">← האקדמיה</a><button id="sound">♫ צליל</button></nav></header>
-<section class="hud"><div class="stats">
-<div class="stat"><b id="lives">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bones">0</b><span>עצמות</span></div><div class="stat"><b id="score">0</b><span>ניקוד</span></div><div class="stat"><b id="stageNo">01</b><span>שלב</span></div><div class="stat"><b id="best">0</b><span>שיא</span></div>
-</div><div class="actions"><button id="pause">Ⅱ השהיה</button><button id="restart">↻ מחדש</button></div></section>
-<section class="stage" id="stage"><canvas id="game"></canvas><div class="boss" id="boss"><label>PLANKTON · BOSS</label><div class="bar"><i id="bossFill"></i></div></div><div class="toast" id="toast"></div>
-<div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A MILKA ORIGINAL ADVENTURE</div><h2 id="modalTitle">המסע של מילקה<br>מתחיל עכשיו</h2><p id="modalText">צללו לעולם תת־ימי מסתורי. אספו עצמות, התחמקו מפלנקטון ועזרו למילקה למצוא את אוצר האננס.</p><button class="cta" id="start">יוצאים להרפתקה</button></div></div></section>
-<div class="controls"><div class="pad"><button class="control" id="left" aria-label="שמאלה">←</button><button class="control" id="right" aria-label="ימינה">→</button></div><div class="help">החזקת חצים לתנועה · קפיצה כדי לעבור מכשולים<br>אפשר לשחק גם עם מקשי החצים במחשב</div><button class="control jump" id="jump">קפיצה ↑</button></div>
-<footer class="footer"><span>DESIGNED FOR MILKA ♥</span><span>תלת־ממד · מותאם למגע · נשמר במכשיר</span></footer>
+<body><main class="app">
+<header><div class="identity"><div class="mark">🐾</div><div><strong>MILKA</strong><small>OCEAN RUN · 3D ADVENTURE</small></div></div><nav class="nav"><a href="./index.html">← האקדמיה</a><button id="sound">♫ צליל</button></nav></header>
+<div class="topline"><div class="stats"><div class="stat"><b id="life">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bone">0</b><span>עצמות</span></div><div class="stat"><b id="points">0</b><span>ניקוד</span></div><div class="stat"><b id="record">0</b><span>שיא</span></div></div><div class="tools"><button id="pause">Ⅱ השהיה</button><button id="restart">↻ התחלה מחדש</button></div></div>
+<section class="stage" id="stage"><canvas id="game"></canvas><div class="boss" id="boss"><small>PLANKTON · BOSS</small><div><i id="bossFill"></i></div></div><div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A GAME MADE FOR MILKA</div><h1 id="headline">המסע של מילקה<br>מתחיל כאן</h1><p id="description">מילקה רצה קדימה באופן רציף. עזרו לה לקפוץ מעל מכשולים, לאסוף עצמות ולהתחמק מפלנקטון. תזמון הקפיצה הוא כל הסיפור.</p><button class="primary" id="start">מתחילים לשחק</button></div></div></section>
+<div class="controlrow"><div class="controls"><button class="control" id="slow">◀</button><button class="control" id="fast">▶</button></div><div class="instructions">מילקה מתקדמת לבד · ▶ מאיץ · ◀ מאט<br>קפיצה: לחיצה אחת או החזקה לקפיצות רצופות</div><button class="control jump" id="jump">קפיצה ↑</button></div>
+<footer class="foot"><span>BUILT FOR MILKA ♥</span><span>3D SIDE-SCROLLER · MOBILE READY</span></footer>
 </main>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
-'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),stage=$('stage');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a5368);scene.fog=new THREE.FogExp2(0x0a5368,.012);
-const camera=new THREE.PerspectiveCamera(43,1,.1,180);camera.position.set(0,6.4,18);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xb9f2f4,0x173b4b,1.65));
-const key=new THREE.DirectionalLight(0xffe8c7,3.2);key.position.set(-7,13,9);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-18;key.shadow.camera.right=18;key.shadow.camera.top=14;key.shadow.camera.bottom=-14;scene.add(key);
-const rim=new THREE.DirectionalLight(0x58d8df,2);rim.position.set(8,5,-8);scene.add(rim);
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const M={cream:mat(0xffedcf,.95),ivory:mat(0xfff8e9,.98),tan:mat(0xb87945,.96),brown:mat(0x553528,.9),dark:mat(0x211a18,.25),pink:mat(0xe99cb0,.55),gold:mat(0xf2c777,.35,.25),green:mat(0x53b77a),teal:mat(0x46c2bd),coral:mat(0xff967e),purple:mat(0x9c8bd3),sand:mat(0xb98d70),rock:mat(0x758e9c),plank:mat(0x4eaa50),plankLight:mat(0x92d65c),white:mat(0xffffff)};
-const world=new THREE.Group();scene.add(world);const scenery=new THREE.Group();scene.add(scenery);
-const dog=new THREE.Group();world.add(dog);
-function ell(parent,r,material,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function capsule(parent,r,len,material,x,y,z){const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,10),material);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-function buildMilka(){
-dog.clear();dog.userData.legs=[];
-const body=ell(dog,.72,M.cream,-.12,.82,0,1.22,.88,.91);
-ell(dog,.45,M.ivory,-.42,1.03,.02,1,.78,.9);
-ell(dog,.28,M.tan,-.42,1.35,-.02,1.2,.45,.92);
-ell(dog,.22,M.brown,-.62,1.38,.04,.85,.5,.9);
-const head=new THREE.Group();head.position.set(.46,1.43,.08);dog.add(head);
-ell(head,.66,M.cream,0,0,0,1.04,1.02,.92);
-ell(head,.45,M.ivory,.02,-.22,.43,1.05,.75,.72);
-ell(head,.27,M.cream,.04,-.25,.76,1.08,.7,.58);
-// Drooping dark chocolate ears, framing the face.
-const earL=ell(head,.32,M.brown,-.55,-.10,.03,.78,1.48,.72);earL.rotation.z=-.22;
-const earR=ell(head,.33,M.brown,.55,-.10,.03,.78,1.48,.72);earR.rotation.z=.2;
-ell(head,.19,M.tan,-.58,-.23,.20,.82,1.1,.65);ell(head,.19,M.tan,.57,-.23,.20,.82,1.1,.65);
-// Asymmetric warm-dark mask over one eye, matching the photo.
-const mask=ell(head,.27,M.tan,.34,.13,.61,1.08,1.18,.46);mask.rotation.z=-.12;
-ell(head,.17,M.brown,.35,.13,.82,1.03,1.05,.45);
-for(const x of [-.22,.35]){ell(head,.095,M.dark,x,.10,.82,1,.98,.55);ell(head,.027,M.white,x-.02,.135,.87,.8,1,.45)}
-ell(head,.12,M.dark,.05,-.25,1.12,1.12,.78,.52);
-ell(head,.12,M.ivory,-.09,-.39,.91,1.1,.65,.58);ell(head,.12,M.ivory,.17,-.39,.91,1.1,.65,.58);
-const smile=new THREE.Mesh(new THREE.TorusGeometry(.10,.016,7,18,Math.PI),M.brown);smile.position.set(.04,-.49,1.02);smile.rotation.z=Math.PI;head.add(smile);
-// Soft sculpted locks around cheeks and forehead, not speckled spikes.
-for(let i=0;i<8;i++){const x=-.30+i*.085;const lock=ell(head,.075,i%3===0?M.ivory:M.cream,x,.48+Math.sin(i*.8)*.035,.39,.9,1.5,.8);lock.rotation.z=(i-3.5)*-.045}
-for(let i=0;i<6;i++){const x=-.42+i*.14;const lock=ell(head,.09,i%2?M.cream:M.ivory,x,-.35,.80,.78,1.45,.7);lock.rotation.z=(i-2.5)*.08}
-const collar=new THREE.Mesh(new THREE.TorusGeometry(.39,.055,10,36),M.pink);collar.position.set(0,-.45,.02);collar.rotation.x=Math.PI/2;head.add(collar);
-const legs=[];
-for(const x of [-.56,.42])for(const z of [-.31,.35]){const leg=new THREE.Group();leg.position.set(x,.49,z);dog.add(leg);capsule(leg,.145,.22,M.cream,0,-.13,0);ell(leg,.17,M.ivory,.035,-.28,.08,1.2,.55,1.35);legs.push(leg)}
-dog.userData.legs=legs;
-const tail=new THREE.Group();tail.position.set(-.87,1.1,-.04);dog.add(tail);ell(tail,.20,M.cream,-.08,.15,0,1,1.25,.95);ell(tail,.16,M.tan,-.17,.27,.01,1,1.1,1);dog.userData.tail=tail;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b4d5c);scene.fog=new THREE.FogExp2(0x0b4d5c,.009);
+const camera=new THREE.PerspectiveCamera(40,1,.1,180);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+scene.add(new THREE.HemisphereLight(0xc5f0e8,0x233d4a,1.7));const sun=new THREE.DirectionalLight(0xffe7c5,3.4);sun.position.set(-8,13,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-12;scene.add(sun);const rim=new THREE.DirectionalLight(0x61d4d7,1.8);rim.position.set(8,5,-10);scene.add(rim);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const C={coat:mat(0xfff0d9,.97),cream:mat(0xfff8eb,.98),warm:mat(0xb98051,.96),brown:mat(0x5b3b2c,.92),deep:mat(0x30211c,.3),nose:new THREE.MeshPhysicalMaterial({color:0x211b19,roughness:.16,clearcoat:1}),eye:new THREE.MeshPhysicalMaterial({color:0x171311,roughness:.07,clearcoat:1}),pink:mat(0xe9a2b2,.55),green:mat(0x62b88b),sand:mat(0x9b765f,1),grass:mat(0x79aa86,.98),stone:mat(0x687c85),gold:mat(0xf0c77e,.3,.2),red:mat(0xe57f70),aqua:mat(0x53c2b9),violet:mat(0x9484bd)};
+const world=new THREE.Group();scene.add(world);const distant=new THREE.Group();scene.add(distant);
+function ball(p,r,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function tube(p,points,r,m){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,24,r,8,false),m);o.castShadow=true;p.add(o);return o}
+function makeMilka(){
+const d=new THREE.Group();world.add(d);d.userData.legs=[];
+ball(d,.67,C.coat,-.12,.76,0,1.35,.86,.9);ball(d,.39,C.cream,-.46,1.03,.05,1.05,.78,.9);
+// Broad warm brown saddle on her back, like the reference photos.
+ball(d,.30,C.warm,-.45,1.28,-.03,1.15,.48,.9);ball(d,.22,C.brown,-.64,1.31,.03,.92,.55,.95);
+const h=new THREE.Group();h.position.set(.48,1.38,.1);d.add(h);
+ball(h,.62,C.coat,0,0,0,1.08,1.04,.93);ball(h,.43,C.cream,.02,-.23,.4,1.06,.75,.72);ball(h,.27,C.cream,.04,-.25,.73,1.08,.68,.58);
+// Heavy, naturally drooping chocolate ears.
+let e=ball(h,.31,C.brown,-.54,-.08,.02,.78,1.55,.72);e.rotation.z=-.18;e=ball(h,.32,C.brown,.55,-.08,.02,.8,1.55,.72);e.rotation.z=.16;
+ball(h,.18,C.warm,-.57,-.24,.18,.82,1.12,.65);ball(h,.18,C.warm,.58,-.24,.18,.82,1.12,.65);
+// One asymmetrical caramel/dark patch around her right eye.
+e=ball(h,.29,C.warm,.34,.13,.57,1.04,1.22,.48);e.rotation.z=-.12;ball(h,.17,C.brown,.36,.14,.77,1.04,1.08,.45);
+for(const x of [-.22,.36]){ball(h,.092,C.eye,x,.09,.82,1,.96,.55);ball(h,.026,C.cream,x-.02,.125,.865,.8,1,.45)}
+ball(h,.11,C.nose,.05,-.25,1.08,1.18,.78,.55);ball(h,.12,C.cream,-.10,-.39,.91,1.08,.65,.55);ball(h,.12,C.cream,.18,-.39,.91,1.08,.65,.55);
+const smile=new THREE.Mesh(new THREE.TorusGeometry(.095,.014,7,20,Math.PI),C.brown);smile.position.set(.04,-.49,1.02);smile.rotation.z=Math.PI;h.add(smile);
+// Layered silky locks along forehead, cheeks and chest.
+for(let i=0;i<10;i++){const x=-.39+i*.085;const lock=ball(h,.07,i%3===0?C.cream:C.coat,x,.46+Math.sin(i*.8)*.025,.37,.8,1.65,.8);lock.rotation.z=(i-4.5)*-.04}
+for(let i=0;i<8;i++){const x=-.38+i*.11;const lock=ball(h,.085,i%3===0?C.cream:C.coat,x,-.34,.76,.8,1.5,.72);lock.rotation.z=(i-3.5)*.065}
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.39,.052,10,40),C.pink);collar.position.set(0,-.45,.02);collar.rotation.x=Math.PI/2;h.add(collar);
+for(const x of [-.56,.38])for(const z of [-.32,.34]){const leg=new THREE.Group();leg.position.set(x,.46,z);d.add(leg);const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.24,5,10),C.coat);shin.position.y=-.13;shin.castShadow=true;leg.add(shin);ball(leg,.16,C.cream,.03,-.27,.1,1.2,.56,1.3);d.userData.legs.push(leg)}
+const tail=new THREE.Group();tail.position.set(-.88,1.02,-.04);d.add(tail);ball(tail,.19,C.coat,-.08,.13,0,1,1.25,.95);ball(tail,.14,C.warm,-.18,.25,0,1,1.1,1);d.userData.tail=tail;return d
 }
-buildMilka();
-function makePlatform(x,y,w){const g=new THREE.Group();g.position.set(x,y,0);world.add(g);
-const base=new THREE.Mesh(new THREE.BoxGeometry(w,.65,3.8),mat(0x99765f,1));base.position.y=-.35;base.castShadow=true;base.receiveShadow=true;g.add(base);
-const top=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.18,3.95),mat(0x8ac58b,.98));top.position.y=.08;top.castShadow=true;top.receiveShadow=true;g.add(top);
-const rim=new THREE.Mesh(new THREE.BoxGeometry(w+.13,.07,3.97),mat(0x426d64));rim.position.y=-.025;g.add(rim);
-for(let i=0;i<Math.floor(w*1.4);i++){const peb=ell(g,.035,[M.gold,M.coral,M.white][i%3],-w/2+Math.random()*w,.19,-1.5+Math.random()*3,.9,.45,.9);peb.castShadow=false}
-platforms.push({x,y,w});return g}
-const platforms=[],bones=[],enemies=[],bubbles=[],corals=[],particles=[];
-function makeBone(x,y){const g=new THREE.Group();g.position.set(x,y,0);world.add(g);const stem=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.42,4,8),M.gold);stem.rotation.z=Math.PI/2;g.add(stem);for(const dx of [-.25,.25])ell(g,.11,M.gold,dx,0,0);bones.push({g,x,y,got:false})}
-function makePlankton(x){const g=new THREE.Group();g.position.set(x,.2,-.1);world.add(g);ell(g,.32,M.plank,0,.48,0,.78,1.25,.72);ell(g,.19,M.plankLight,0,.32,.22,.9,.8,.5);ell(g,.15,M.brown,0,.72,.27,1.1,1,.5);ell(g,.115,mat(0xef4357,.22),0,.73,.39,1,1,.4);ell(g,.04,M.white,-.03,.76,.46);for(const x0 of [-.14,.14]){const stem=capsule(g,.025,.26,M.plankLight,x0,.99,0);stem.rotation.z=x0*1.8;ell(g,.07,M.plankLight,x0*1.6,1.15,0)}for(const side of [-1,1]){capsule(g,.045,.24,M.plank,side*.25,.42,.02).rotation.z=side*.65;capsule(g,.05,.2,M.plank,side*.13,.10,.05).rotation.z=side*.2}enemies.push({g,x,base:x,phase:Math.random()*6,alive:true})}
-function makeCoral(parent,x,y,z,scale,color){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);parent.add(g);const c=mat(color,.7);for(let b=0;b<4;b++){const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3((b-1.5)*.13,.35,0),new THREE.Vector3((b-1.5)*.2,.68,.02),new THREE.Vector3((b-1.5)*.32,.95,0)]);const branch=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.055,8,false),c);branch.castShadow=true;g.add(branch);ell(g,.10,c,(b-1.5)*.32,.95,0,1,1.2,1)}ell(g,.17,M.coral,0,.12,.08,1.1,.7,1);return g}
-function buildScenery(){scenery.clear();const back=new THREE.Mesh(new THREE.PlaneGeometry(150,70),new THREE.ShaderMaterial({vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;void main(){float l=smoothstep(0.,1.,v.y);float glow=exp(-pow((v.x-.55)*2.,2.))*.18;vec3 c=mix(vec3(.012,.13,.22),vec3(.07,.48,.58),l)+glow;gl_FragColor=vec4(c,1.);}'}));back.position.set(30,6,-24);scenery.add(back);
-for(let i=0;i<44;i++){const x=i*2.8-5;makeCoral(scenery,x,-2.4-(i%4)*.3,-13-(i%3),.55+(i%4)*.12,[0xff987f,0x8c8ad1,0x4fc5b6,0xe7c27b][i%4])}
-for(let i=0;i<30;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.045+(i%3)*.025,10,8),new THREE.MeshPhysicalMaterial({color:0xe2ffff,transparent:true,opacity:.42,roughness:.08,transmission:.4}));b.position.set(i*4%120,-2+(i%8),-7-(i%5));b.userData.phase=i*.7;scenery.add(b);bubbles.push(b)}
-}
-buildScenery();
-let active=false,paused=false,score=0,boneCount=0,lives=3,best=Number(localStorage.getItem('milkaDeepBlueBest')||0),vx=0,vy=0,onGround=false,worldX=2,camX=0,frame=0,last=0,clock=0,sound=true,level=1,bossHP=0,damageCooldown=0;
-const input={left:false,right:false};let boss=null;
-function ui(){$('lives').textContent='♥ '+lives;$('bones').textContent=boneCount;$('score').textContent=score;$('best').textContent=best;$('stageNo').textContent=String(level).padStart(2,'0')}
-function say(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1300)}
-function tone(freq){if(!sound)return;try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.stop(c.currentTime+.13);o.onended=()=>c.close()}catch{}}
-function clearInput(){input.left=input.right=false}
-function jump(){if(!active||paused)return;if(onGround){vy=9.6;onGround=false;tone(440)}}
-function resetWorld(){world.clear();world.add(dog);platforms.length=0;bones.length=0;enemies.length=0;const layout=[[0,8,0],[9,6,-.55],[17,8,0],[26,7,-.6],[35,8,0],[44,7,-.5],[53,9,0],[63,10,0]];layout.forEach(([x,w,y])=>makePlatform(x,y,w));[5,11,14,20,23,29,32,38,41,47,50,57,61,67].forEach((x,i)=>makeBone(x,2.1+(i%3)*.35));[13,25,39,50,59].forEach(makePlankton);worldX=2;dog.position.set(2,0,0);vx=vy=0;onGround=false;damageCooldown=0;bossHP=0;$('boss').style.display='none';const gate=new THREE.Group();gate.position.set(69,.1,-.5);world.add(gate);const hoop=new THREE.Mesh(new THREE.TorusGeometry(1.15,.12,12,48),mat(0xf4c779,.3,.35));hoop.position.y=1.4;gate.add(hoop);const fruit=ell(gate,.53,mat(0xf0b64c,.45),0,1.4,0,1,1.2,.75);for(let i=0;i<5;i++){const leaf=ell(gate,.12,M.green,Math.cos(i*1.25)*.3,2.2+Math.sin(i*1.25)*.12,0,.5,1.8,.5);leaf.rotation.z=(i-2)*.24}}
-function start(){score=0;boneCount=0;lives=3;level=1;resetWorld();ui();active=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();tone(660)}
-function stop(won){active=false;clearInput();if(score>best){best=score;localStorage.setItem('milkaDeepBlueBest',String(best))}ui();$('modalTitle').innerHTML=won?'מילקה מצאה את האוצר!':'ננסה שוב, אלופה';$('modalText').textContent='נאספו '+boneCount+' עצמות · ניקוד '+score+'.';$('start').textContent='לשחק שוב';$('overlay').style.display='grid'}
-function hit(){if(damageCooldown>0)return;damageCooldown=1.35;lives--;tone(150);dog.position.y+=.35;vy=5;if(lives<=0)stop(false);ui()}
-function update(dt){
-clock+=dt;damageCooldown=Math.max(0,damageCooldown-dt);const dir=(input.right?1:0)-(input.left?1:0);vx=THREE.MathUtils.damp(vx,dir*6.2,dir?10:12,dt);worldX+=vx*dt;worldX=Math.max(.6,worldX);dog.position.x=worldX;
-const oldY=dog.position.y;vy-=22*dt;dog.position.y+=vy*dt;onGround=false;
-for(const p of platforms){const l=p.x-p.w/2,r=p.x+p.w/2;if(worldX+.42>l&&worldX-.42<r&&vy<=0&&oldY>=p.y+.65&&dog.position.y<=p.y+.65){dog.position.y=p.y+.65;vy=0;onGround=true}}
-if(dog.position.y< -4){hit();dog.position.y=2;vy=0}
-dog.userData.legs.forEach((leg,i)=>leg.rotation.z=onGround?Math.sin(clock*13+i*Math.PI)*.22:0);
-dog.userData.tail.rotation.z=Math.sin(clock*5)*.22;dog.rotation.z=THREE.MathUtils.damp(dog.rotation.z,-dir*.06,6,dt);
-dog.position.z=Math.sin(clock*3)*.025;
-for(const b of bones){if(b.got)continue;b.g.rotation.y+=dt*1.6;b.g.position.y=b.y+Math.sin(clock*2+b.x)*.12;if(Math.abs(worldX-b.x)<.78&&Math.abs(dog.position.y+1-b.y)<1.1){b.got=true;b.g.visible=false;boneCount++;score+=10;tone(820)}}
-for(const e of enemies){if(!e.alive)continue;const dx=worldX-e.g.position.x;e.g.position.x=e.base+Math.sin(clock*.8+e.phase)*.7;e.g.position.y=.2+Math.sin(clock*3+e.phase)*.12;e.g.rotation.z=Math.sin(clock*2+e.phase)*.08;if(Math.abs(dx)<.8&&Math.abs(dog.position.y-e.g.position.y)<1.1){if(vy< -1&&dog.position.y>e.g.position.y+1){e.alive=false;e.g.visible=false;vy=7;score+=50;tone(950)}else if(Math.abs(dx)<.55)hit()}}
-if(worldX>68){score+=100;stop(true);return}dog.visible=damageCooldown<=0||Math.floor(clock*12)%2===0;camX=THREE.MathUtils.damp(camX,Math.max(0,worldX-5),4,dt);camera.position.set(camX+5,6.2,17);camera.lookAt(camX+5,1.3,-2);
-scenery.position.x=camX*.2;
-for(const b of bubbles)b.position.y+=Math.sin(clock*1.5+b.userData.phase)*.001;
-ui();
-}
+const dog=makeMilka();
+const platforms=[],bones=[],hazards=[],foes=[],decor=[];
+function platform(x,y,w){const g=new THREE.Group();g.position.set(x,y,0);world.add(g);const base=new THREE.Mesh(new THREE.BoxGeometry(w,.7,4),C.sand);base.position.y=-.36;base.castShadow=true;base.receiveShadow=true;g.add(base);const top=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.16,4.08),C.grass);top.position.y=.08;top.castShadow=true;top.receiveShadow=true;g.add(top);const edge=new THREE.Mesh(new THREE.BoxGeometry(w+.14,.055,4.1),mat(0x3f6c67));edge.position.y=-.015;g.add(edge);platforms.push({x,y,w});return g}
+function bone(x,y){const g=new THREE.Group();g.position.set(x,y,0);world.add(g);const shaft=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.35,4,8),C.gold);shaft.rotation.z=Math.PI/2;g.add(shaft);ball(g,.12,C.gold,-.25,0,0);ball(g,.12,C.gold,.25,0,0);bones.push({g,x,y,got:false})}
+function coral(p,x,y,z,s,color){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);p.add(g);const m=mat(color,.7);tube(g,[[0,0,0],[.03,.32,0],[-.12,.65,0],[-.25,.98,0]],.055,m);tube(g,[[0,.25,0],[.28,.48,0],[.42,.78,0],[.62,.94,0]],.05,m);tube(g,[[0,.4,0],[-.28,.62,0],[-.48,.9,0],[-.54,1.12,0]],.05,m);ball(g,.18,m,0,.12,0,1.1,.7,1);return g}
+function plankton(x){const g=new THREE.Group();g.position.set(x,.2,-.1);world.add(g);const green=mat(0x50b94d,.7),lime=mat(0xa2dc63,.65),red=new THREE.MeshPhysicalMaterial({color:0xe9485e,roughness:.18,clearcoat:1});ball(g,.29,green,0,.42,0,.78,1.25,.7);ball(g,.19,lime,0,.28,.2,.9,.8,.5);ball(g,.14,mat(0x275c34),0,.68,.26,1.1,1,.5);ball(g,.12,red,0,.69,.37,1,1,.4);ball(g,.035,C.cream,-.03,.72,.44);for(const x0 of [-.14,.14]){const a=new THREE.Group();a.position.set(x0,.83,0);g.add(a);tube(a,[[0,0,0],[x0*.2,.16,0],[x0*.4,.3,0]],.022,lime);ball(a,.065,lime,x0*.4,.3,0)}for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.24,.38,0);g.add(arm);tube(arm,[[0,0,0],[side*.12,-.14,.04],[side*.22,-.27,.08]],.045,green);ball(arm,.07,lime,side*.22,-.27,.08)}foes.push({g,x,base:x,phase:Math.random()*6,alive:true})}
+function buildBackdrop(){distant.clear();const bg=new THREE.Mesh(new THREE.PlaneGeometry(180,80),new THREE.ShaderMaterial({vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;void main(){float h=smoothstep(0.,1.,v.y);float glow=exp(-pow((v.x-.5)*2.,2.))*.2;vec3 c=mix(vec3(.012,.12,.2),vec3(.07,.48,.57),h)+glow;gl_FragColor=vec4(c,1.);}'}));bg.position.set(35,5,-24);distant.add(bg);for(let i=0;i<50;i++)coral(distant,i*2.6-5,-2.4-(i%3)*.4,-13-(i%4),.48+(i%4)*.1,[0xff987f,0x9188c5,0x55c5b6,0xe8c57e][i%4]);for(let i=0;i<38;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.045+(i%4)*.022,10,8),new THREE.MeshPhysicalMaterial({color:0xe8ffff,transparent:true,opacity:.38,roughness:.06,transmission:.5}));b.position.set(i*3.1,-2+(i%9)*.7,-6-(i%6));b.userData.phase=i;distant.add(b);decor.push(b)}}
+buildBackdrop();
+let live=false,paused=false,score=0,count=0,lives=3,best=Number(localStorage.getItem('milkaOceanRecord')||0),x=2,y=0,vy=0,speed=4.7,cam=0,t=0,last=0,invuln=0,jumpHeld=false,jumpBuffer=0,sound=true,raf=0;
+const input={slow:false,fast:false};
+function ui(){$('life').textContent='♥ '+lives;$('bone').textContent=count;$('points').textContent=score;$('record').textContent=best}
+function beep(f){if(!sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.035;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.13);o.stop(a.currentTime+.14);o.onended=()=>a.close()}catch{}}
+function makeCourse(){world.clear();world.add(dog);platforms.length=0;bones.length=0;hazards.length=0;foes.length=0;const sections=[[0,9,0],[10,8,0],[19,8,-.15],[28,9,0],[38,8,0],[47,9,-.1],[57,10,0],[68,10,0]];sections.forEach(a=>platform(...a));[5,9,13,17,22,26,31,35,40,44,49,53,58,63,68,73].forEach((a,i)=>bone(a,2.05+(i%3)*.32));[16,34,52,65].forEach(plankton);for(const a of [24,43,60]){const g=new THREE.Mesh(new THREE.DodecahedronGeometry(.62,1),C.stone);g.position.set(a,.65,-.25);g.scale.set(1.2,1,.85);g.castShadow=true;world.add(g);hazards.push({x:a,w:.75,mesh:g})}const goal=new THREE.Group();goal.position.set(77,0,0);world.add(goal);const fruit=ball(goal,.62,C.gold,0,1.05,0,1,1.25,.85);const crown=coral(goal,0,1.9,0,.65,0x62b88b)}
+function reset(){score=0;count=0;lives=3;x=2;y=0;vy=0;speed=4.7;cam=0;invuln=0;jumpBuffer=0;makeCourse();dog.position.set(x,0,0);ui()}
+function begin(){cancelAnimationFrame(raf);reset();live=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();beep(620);raf=requestAnimationFrame(loop)}
+function finish(win){live=false;input.slow=input.fast=false;if(score>best){best=score;localStorage.setItem('milkaOceanRecord',String(best))}ui();$('headline').textContent=win?'מילקה מצאה את האוצר!':'מילקה צריכה הפסקה';$('description').textContent='אספתם '+count+' עצמות וצברתם '+score+' נקודות. '+(win?'איזו אלופה!':'בואו ננסה שוב עם תזמון קפיצה טוב יותר.');$('start').textContent='לשחק שוב';$('overlay').style.display='grid'}
+function damage(){if(invuln>0)return;invuln=1.4;lives--;vy=5.3;beep(150);if(lives<=0)finish(false);ui()}
+function update(dt){t+=dt;invuln=Math.max(0,invuln-dt);jumpBuffer=Math.max(0,jumpBuffer-dt);
+const desired=4.7+(input.fast?2.5:0)-(input.slow?2.4:0);speed=THREE.MathUtils.damp(speed,Math.max(1.8,desired),5,dt);x+=speed*dt;
+const oldY=y;vy-=23*dt;y+=vy*dt;let grounded=false;
+for(const p of platforms){const left=p.x-p.w/2,right=p.x+p.w/2;if(x+.36>left&&x-.36<right&&vy<=0&&oldY>=p.y+.68&&y<=p.y+.68){y=p.y+.68;vy=0;grounded=true}}
+if(jumpBuffer>0&&grounded){vy=9.7;jumpBuffer=0;grounded=false;beep(510)}
+if(y< -4){damage();y=2;vy=0}
+dog.position.set(x,y,Math.sin(t*7)*.025);dog.rotation.z=grounded?Math.sin(t*14)*.018:THREE.MathUtils.damp(dog.rotation.z,-.06,5,dt);dog.userData.legs.forEach((leg,i)=>leg.rotation.z=grounded?Math.sin(t*15+i*Math.PI)*.25:0);dog.userData.tail.rotation.z=Math.sin(t*5)*.25;dog.visible=invuln<=0||Math.floor(t*12)%2===0;
+for(const b of bones){if(b.got)continue;b.g.rotation.y+=dt*1.8;b.g.position.y=b.y+Math.sin(t*3+b.x)*.1;if(Math.abs(x-b.x)<.68&&Math.abs(y+1-b.y)<1){b.got=true;b.g.visible=false;count++;score+=10;beep(850)}}
+for(const e of foes){if(!e.alive)continue;e.g.position.x=e.base+Math.sin(t*1.1+e.phase)*.65;e.g.position.y=.2+Math.sin(t*3+e.phase)*.12;const dx=Math.abs(x-e.g.position.x);if(dx<.62&&Math.abs(y-e.g.position.y)<1.15){if(vy< -1&&y>e.g.position.y+.9){e.alive=false;e.g.visible=false;vy=7;score+=50;beep(950)}else damage()}}
+for(const h of hazards){if(Math.abs(x-h.x)<.65&&y<1.05)damage()}
+cam=THREE.MathUtils.damp(cam,Math.max(0,x-5),4.5,dt);camera.position.set(cam+5,6.5,18);camera.lookAt(cam+5,1.2,-1);distant.position.x=cam*.19;decor.forEach(b=>b.position.y+=Math.sin(t*1.4+b.userData.phase)*.001);
+if(x>77){score+=100;finish(true)}ui()}
+function loop(now){if(!live||paused)return;const dt=Math.min(.03,(now-last)/1000||0);last=now;update(dt);renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera)}
-let raf=0;function loop(now){if(!active||paused)return;const dt=Math.min(.032,(now-last)/1000||0);last=now;update(dt);renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
-function resume(){if(!active||!paused)return;paused=false;$('pause').textContent='Ⅱ השהיה';last=performance.now();raf=requestAnimationFrame(loop)}
-$('start').addEventListener('click',()=>{cancelAnimationFrame(raf);start();raf=requestAnimationFrame(loop)});
-$('pause').addEventListener('click',()=>{if(!active)return;paused=!paused;clearInput();$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused)cancelAnimationFrame(raf);else resume()});
-$('restart').addEventListener('click',()=>{cancelAnimationFrame(raf);start();raf=requestAnimationFrame(loop)});
-$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'♫ צליל':'♫ מושתק'});
-function bind(id,key){const el=$(id);const down=e=>{e.preventDefault();if(key==='jump'){jump();return}input[key]=true};const up=e=>{if(e)e.preventDefault();input[key]=false};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up));window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
-bind('left','left');bind('right','right');bind('jump','jump');
-window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')input.left=true;if(e.key==='ArrowRight'||e.key==='d')input.right=true;if(e.key==='ArrowUp'||e.key===' ')jump();if(e.key==='Escape')$('pause').click()});
-window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')input.left=false;if(e.key==='ArrowRight'||e.key==='d')input.right=false});
-window.addEventListener('blur',clearInput);window.addEventListener('pagehide',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
-const ro=new ResizeObserver(resize);ro.observe(stage);window.addEventListener('resize',resize);resetWorld();ui();resize();
+function setHold(id,key){const el=$(id);const down=e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);input[key]=true};const up=e=>{if(e)e.preventDefault();input[key]=false};el.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}
+setHold('slow','slow');setHold('fast','fast');
+const jumpBtn=$('jump');jumpBtn.addEventListener('pointerdown',e=>{e.preventDefault();jumpBtn.setPointerCapture?.(e.pointerId);jumpHeld=true;jumpBuffer=.18});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>jumpBtn.addEventListener(ev,e=>{jumpHeld=false}));
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')input.slow=true;if(e.key==='ArrowRight'||e.key==='d')input.fast=true;if(e.key==='ArrowUp'||e.key===' ')jumpBuffer=.18;if(e.key==='Escape')$('pause').click()});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')input.slow=false;if(e.key==='ArrowRight'||e.key==='d')input.fast=false});
+window.addEventListener('blur',()=>{input.slow=input.fast=false;jumpHeld=false});document.addEventListener('visibilitychange',()=>{if(document.hidden){input.slow=input.fast=false;jumpHeld=false}});
+$('start').addEventListener('click',begin);$('restart').addEventListener('click',begin);$('pause').addEventListener('click',()=>{if(!live)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused){cancelAnimationFrame(raf);input.slow=input.fast=false}else{last=performance.now();raf=requestAnimationFrame(loop)}});$('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent=sound?'♫ צליל':'♫ מושתק'});
+const ro=new ResizeObserver(resize);ro.observe(stage);makeCourse();ui();resize();
 })();
 </script></body></html>
