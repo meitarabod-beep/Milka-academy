@@ -36,19 +36,40 @@ const dog=new THREE.Group();world.add(dog);
 function sphere(parent,r,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
 function makeDog(){
 dog.clear();dog.userData.legs=[];dog.userData.fur=[];
-const furMat=new THREE.MeshStandardMaterial({color:0xffe9ce,roughness:1,vertexColors:true}),brownFur=new THREE.MeshStandardMaterial({color:0x956447,roughness:1,vertexColors:true});
-sphere(dog,.77,mats.cream,-.05,.83,0,1.28,.82,.9);sphere(dog,.68,mats.cream,.52,1.52,.08,1.02,1.02,.92);sphere(dog,.42,mats.cream,.61,1.28,.56,1.05,.65,.62);sphere(dog,.27,mats.cream,.72,1.24,.88,1.05,.72,.55);sphere(dog,.12,mats.dark,.72,1.38,1.22,1.12,.65,.45);
-const eyeMat=new THREE.MeshPhysicalMaterial({color:0x241b1a,roughness:.12,clearcoat:1,clearcoatRoughness:.04}),glint=new THREE.MeshBasicMaterial({color:0xffffff});
-for(const x of [.28,.92]){sphere(dog,.105,eyeMat,x,1.73,.84,1,1.12,.55);sphere(dog,.032,glint,x-.025,1.77,.91,.8,1,.5)}
-sphere(dog,.13,mats.dark,.73,1.31,1.34,1.15,.72,.48);
-const mouth=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,6,18,Math.PI),mats.dark);mouth.position.set(.73,1.12,1.29);mouth.rotation.z=Math.PI;dog.add(mouth);
-const earL=sphere(dog,.32,mats.brown,.03,1.49,-.02,.75,1.65,.72);earL.rotation.z=-.28;const earR=sphere(dog,.32,mats.brown,1.12,1.48,-.02,.75,1.65,.72);earR.rotation.z=.28;
-sphere(dog,.19,mats.brown,-.08,1.48,.22,.85,1.25,.62);sphere(dog,.19,mats.brown,1.25,1.48,.22,.85,1.25,.62);
-const collar=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,10,36),mats.pink);collar.rotation.x=Math.PI/2;collar.position.set(.43,1.12,.02);dog.add(collar);const tag=sphere(dog,.105,mats.yellow,.45,.91,.51,.75,1.2,.35);tag.rotation.z=-.2;
-for(const x of [-.62,.12,.72]){const pivot=new THREE.Group();pivot.position.set(x,.45,.18);dog.add(pivot);sphere(pivot,.20,mats.cream,0,-.12,.02,.82,1.25,.9);sphere(pivot,.16,mats.cream,.02,-.23,.16,1.15,.62,1.2);dog.userData.legs.push(pivot)}
-const tailRoot=new THREE.Group();tailRoot.position.set(-.88,1.02,-.08);dog.add(tailRoot);sphere(tailRoot,.16,mats.brown,-.12,.1,0,.9,1.3,.9);sphere(tailRoot,.14,mats.cream,-.25,.2,.02,1,1.1,1);dog.userData.tail=tailRoot;
-function coat(cx,cy,cz,rx,ry,rz,count,material,mask=false){const geo=new THREE.SphereGeometry(.026,6,5);const inst=new THREE.InstancedMesh(geo,material,count);inst.castShadow=true;const dummy=new THREE.Object3D(),col=new THREE.Color();let n=0,tries=0;while(n<count&&tries<count*5){tries++;const u=Math.random()*2-1,ang=Math.random()*Math.PI*2,q=Math.sqrt(1-u*u),nx=q*Math.cos(ang),nz=q*Math.sin(ang),ny=u;if(mask&&nz>.48&&Math.abs(nx)<.68&&ny>-.3&&ny<.75)continue;const pos=new THREE.Vector3(cx+nx*rx,cy+ny*ry,cz+nz*rz),normal=new THREE.Vector3(nx/rx,ny/ry,nz/rz).normalize();dummy.position.copy(pos);dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),normal);dummy.rotateY(Math.random()*Math.PI*2);const scale=.75+Math.random()*.75;dummy.scale.set(scale,scale,scale);dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);const shade=.88+Math.random()*.12;if(material===brownFur)col.setRGB(shade*.78,shade*.55,shade*.38);else col.setRGB(shade,shade*.91,shade*.78);inst.setColorAt(n-1,col)}inst.count=n;dog.add(inst);dog.userData.fur.push(inst)}
-coat(-.05,.83,0,.91,.66,.68,900,furMat);coat(.52,1.52,.08,.73,.74,.69,1050,furMat,true);coat(.03,1.49,-.02,.27,.48,.24,180,brownFur);coat(1.12,1.48,-.02,.27,.48,.24,180,brownFur);
+const cream=new THREE.MeshStandardMaterial({color:0xffefd9,roughness:.94}),ivory=new THREE.MeshStandardMaterial({color:0xfff5e8,roughness:.96}),warm=new THREE.MeshStandardMaterial({color:0xc28a56,roughness:.95}),brown=new THREE.MeshStandardMaterial({color:0x684333,roughness:.92}),darkBrown=new THREE.MeshStandardMaterial({color:0x392820,roughness:.85}),noseMat=new THREE.MeshPhysicalMaterial({color:0x211d1b,roughness:.22,clearcoat:.9}),eyeMat=new THREE.MeshPhysicalMaterial({color:0x201817,roughness:.08,clearcoat:1});
+function puff(parent,r,material,x,y,z,sx=1,sy=1,sz=1){return sphere(parent,r,material,x,y,z,sx,sy,sz)}
+// Compact fluffy body, with the real cream coat and warm brown saddle markings.
+puff(dog,.72,cream,-.12,.82,0,1.35,.88,.93);
+puff(dog,.46,ivory,-.47,1.12,-.02,1.05,.8,.9);
+puff(dog,.40,warm,-.42,1.35,-.04,1.02,.34,.92);
+puff(dog,.24,brown,-.62,1.38,-.02,.9,.42,.92);
+// Big rounded head and the characteristic short Shih Tzu muzzle.
+puff(dog,.69,cream,.52,1.48,.05,1.03,1.04,.94);
+puff(dog,.47,ivory,.58,1.22,.48,1.05,.74,.74);
+puff(dog,.32,cream,.69,1.18,.83,1.04,.72,.58);
+puff(dog,.16,ivory,.70,1.29,1.06,1.08,.8,.62);
+// Brown ears, broad and hanging down on both sides.
+const ear1=puff(dog,.34,brown,.02,1.39,.05,.78,1.55,.72);ear1.rotation.z=-.16;
+const ear2=puff(dog,.35,brown,1.12,1.39,.04,.8,1.58,.74);ear2.rotation.z=.17;
+puff(dog,.20,warm,.03,1.38,.22,.8,1.25,.68);puff(dog,.20,warm,1.12,1.38,.22,.8,1.25,.68);
+// One distinct dark caramel-brown patch around the eye on the right side of her face.
+const patch=puff(dog,.31,brown,.99,1.62,.70,1.02,1.23,.42);patch.rotation.z=-.14;
+puff(dog,.15,darkBrown,.98,1.67,.91,.92,1.02,.42);
+for(const x of [.31,.99]){puff(dog,.105,eyeMat,x,1.63,.93,1,.95,.55);puff(dog,.031,mats.white,x-.026,1.67,.99,.8,1,.45)}
+// Small black nose, soft muzzle pads and a tiny mouth.
+puff(dog,.115,noseMat,.70,1.26,1.25,1.15,.78,.5);
+puff(dog,.13,ivory,.55,1.13,1.12,1.1,.68,.52);puff(dog,.13,ivory,.83,1.13,1.12,1.1,.68,.52);
+const mouth=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,7,20,Math.PI),darkBrown);mouth.position.set(.70,1.02,1.19);mouth.rotation.z=Math.PI;dog.add(mouth);
+// Long, soft cheek locks and forehead fringe instead of spiky dots.
+for(let i=0;i<9;i++){const side=i<5?-1:1,j=i%5;const lock=puff(dog,.105, i%3===0?ivory:cream,.56+side*.27+(j%2)*.045,1.05-j*.065,1.03-j*.025,.72,1.65,.72);lock.rotation.z=side*.18}
+for(let i=0;i<7;i++){const x=.27+i*.12;const fringe=puff(dog,.09,i%3===0?ivory:cream,x,1.94+Math.sin(i*.8)*.035,.52,.78,1.35,.7);fringe.rotation.z=(i-3)*-.07}
+// Fine wavy locks on chest and flanks; all ivory/cream, never black speckles.
+for(let i=0;i<28;i++){const side=i%2?1:-1,x=-.65+(i%7)*.17,y=.58+Math.floor(i/7)*.18,z=side*(.36+Math.random()*.13);const lock=puff(dog,.075,i%4===0?ivory:cream,x,y,z,.72,1.8,.7);lock.rotation.z=(Math.random()-.5)*.45}
+// Legs are short and hidden in the fluffy coat, with cream paws.
+for(const x of [-.62,.05,.68]){const leg=new THREE.Group();leg.position.set(x,.48,.17);dog.add(leg);puff(leg,.18,cream,0,-.12,.02,.9,1.3,.9);puff(leg,.17,ivory,.02,-.24,.15,1.15,.62,1.25);dog.userData.legs.push(leg)}
+const tailRoot=new THREE.Group();tailRoot.position.set(-.88,1.12,-.08);dog.add(tailRoot);puff(tailRoot,.22,cream,-.12,.13,0,1,1.35,.95);puff(tailRoot,.18,warm,-.23,.24,.02,1,1.1,1);dog.userData.tail=tailRoot;
+// Pink collar is subtle, as in a family pet rather than a fantasy mascot.
+const collar=new THREE.Mesh(new THREE.TorusGeometry(.43,.055,10,36),mats.pink);collar.rotation.x=Math.PI/2;collar.position.set(.40,1.04,.04);dog.add(collar);
 }
 makeDog();
 const planktonProto=new THREE.Group();
