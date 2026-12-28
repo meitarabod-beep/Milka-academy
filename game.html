@@ -35,9 +35,9 @@ const W=1200,H=675,GROUND=535;
 let raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,bullGap=260,speed=1,jumpY=0,vy=0,inv=0,active=false,paused=false,soundOn=true,audio=null;
 let obstacles=[],treats=[],dust=[],crowd=[];
 const input={run:false,brake:false};
-const dog=new Image();let dogReady=false;dog.onload=()=>{dogReady=true;draw()};dog.onerror=()=>{dogReady=false};dog.src='./assets/milka-run-atlas.png';
-const bullImg=new Image();let bullReady=false;bullImg.onload=()=>{bullReady=true;draw()};bullImg.onerror=()=>{bullReady=false};bullImg.src='./assets/pamplona-bull.png';
-const bgImg=new Image();let bgReady=false;bgImg.onload=()=>{bgReady=true;draw()};bgImg.onerror=()=>{bgReady=false};bgImg.src='./assets/pamplona-street.png';
+const dog=new Image();let dogReady=false;dog.onload=()=>{dogReady=true;draw()};dog.onerror=()=>{dogReady=false};dog.src='./assets/milka-run-atlas.png?v=3';
+const bullImg=new Image();let bullReady=false;bullImg.onload=()=>{bullReady=true;draw()};bullImg.onerror=()=>{bullReady=false};bullImg.src='./assets/pamplona-bull.png?v=3';
+const bgImg=new Image();let bgReady=false;bgImg.onload=()=>{bgReady=true;draw()};bgImg.onerror=()=>{bgReady=false};bgImg.src='./assets/pamplona-street.png?v=3';
 const bestKey='milkaPamplonaBest';
 const best=()=>Number(localStorage.getItem(bestKey)||0);
 function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';draw()}
