@@ -1,5 +1,5 @@
-const CACHE='milka-academy-v52';
-const FILES=['./','./index.html','./manifest.webmanifest','./tasks.html','./milka-real.webp'];
+const CACHE='milka-academy-v53';
+const FILES=['./','./index.html','./manifest.webmanifest','./tasks.html','./milka-real.webp','./milka-sprites.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
