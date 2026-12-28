@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'assets/milka-game-assets.zip'
+      - '.github/workflows/extract-game-assets.yml'
 
 permissions:
   contents: write
