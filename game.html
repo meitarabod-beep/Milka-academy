@@ -1,85 +1,106 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#092432"><title>Milka Run · Pamplona</title>
+<meta name="theme-color" content="#101b2a"><title>Milka Run — Pamplona</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap');
-:root{--navy:#092432;--cream:#fff0d2;--gold:#f5c879;--muted:#a9c0c5}
-*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0,#164454 0,#092432 65%);color:#f7f5ec;font-family:Heebo,Arial}
-.app{width:min(1100px,100%);min-height:100svh;margin:auto;padding:clamp(10px,2vw,22px);display:flex;flex-direction:column;gap:12px}
-header,.bar,.controls,.foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{display:flex;align-items:center;gap:10px}.paw{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#ffe2b1,#c18c68);display:grid;place-items:center;color:#38281f;font-size:25px}.brand b{display:block;letter-spacing:.16em;font-size:19px}.brand small,.foot{font-size:9px;letter-spacing:.16em;color:#9db5b8}
-.stats{display:flex;gap:7px}.stat{min-width:65px;padding:7px 10px;text-align:center;border:1px solid #d8e8df24;background:#ffffff0a;border-radius:13px}.stat b{display:block;font-size:17px}.stat span{font-size:9px;color:#9db5b8}
-.action{border:1px solid #d8e8df33;background:#ffffff0b;color:#f7f5ec;border-radius:12px;padding:9px 13px;font:800 12px Heebo}
-.stage{height:min(66vh,680px);min-height:370px;position:relative;overflow:hidden;border:2px solid #e6c48b55;border-radius:23px;background:#83cde0;box-shadow:0 24px 65px #0007}
+:root{--ink:#f8f2e8;--muted:#aebbc7;--gold:#f3c77e;--panel:#111f30;--line:#ffffff20}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;min-height:100%;background:#0b1422;color:var(--ink);font-family:Heebo,Arial}
+body{background:radial-gradient(ellipse at 50% -10%,#263c53,#0b1422 68%)}
+.app{width:min(1120px,100%);margin:auto;padding:clamp(10px,2vw,22px);display:grid;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#ffe0a7,#bb805b);display:grid;place-items:center;color:#33231b;font-size:27px;box-shadow:0 7px 22px #0005}
+.brand b{display:block;font-size:20px;letter-spacing:.14em}.brand small{color:#9eafbd;letter-spacing:.22em;font-size:9px}
+.stats{display:flex;gap:7px}.stat{min-width:65px;text-align:center;padding:7px 10px;background:#ffffff09;border:1px solid var(--line);border-radius:13px}.stat b{display:block;font-size:18px}.stat span{font-size:9px;color:var(--muted)}
+.top-actions{display:flex;gap:8px}.action{background:#ffffff0c;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 13px;font:800 12px Heebo}
+.stage{height:min(67svh,700px);min-height:390px;position:relative;overflow:hidden;border-radius:22px;border:1px solid #f4d5a65c;box-shadow:0 28px 70px #0008;background:#8ac9d2}
 canvas{width:100%;height:100%;display:block;touch-action:none}
-.hud{position:absolute;inset:13px 14px auto;display:flex;justify-content:space-between;pointer-events:none;font-weight:900;text-shadow:0 2px 4px #452e1e}.tag{padding:6px 10px;border-radius:10px;background:#102d3bbd;border:1px solid #ffffff38;font-size:11px}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#061d2ab9;backdrop-filter:blur(5px);padding:16px}.modal{width:min(410px,100%);text-align:center;padding:27px;border:1px solid #f6dfb75c;border-radius:22px;background:linear-gradient(145deg,#1b4b58,#0c2937);box-shadow:0 25px 65px #0008}.modal small{color:#f4d69e;letter-spacing:.2em;font-weight:900}.modal h1{font-size:clamp(27px,5vw,38px);line-height:1.12;margin:12px 0;color:#ffe4b5}.modal p{color:#d0ded9;line-height:1.7;font-size:13px}.primary{border:0;border-radius:13px;padding:12px 27px;background:linear-gradient(110deg,#ffe1a1,#c78d67);color:#30231c;font:900 15px Heebo}
-.controls{justify-content:center;gap:10px}.control{min-width:74px;height:54px;border:1px solid #d7e9df44;border-radius:16px;background:linear-gradient(145deg,#17485a,#0d2d3b);color:#fff;font:900 20px Heebo;touch-action:none;box-shadow:0 8px 20px #0004}.control.jump{min-width:116px;background:linear-gradient(145deg,#f4d49b,#bd805f);color:#30231c}.hint{font-size:10px;color:#a9c0c5;text-align:center;line-height:1.6;max-width:260px}.foot{padding:0 3px}
-@media(max-width:600px){.app{padding:9px;gap:9px}.stage{height:59svh;min-height:350px;max-height:610px;border-radius:17px}.stat{min-width:53px;padding:6px}.stat b{font-size:14px}.brand b{font-size:16px}.control{min-width:60px;height:50px}.control.jump{min-width:95px}.hint{font-size:9px}}
+.hud{position:absolute;inset:14px 15px auto;display:flex;justify-content:space-between;pointer-events:none}.pill{padding:7px 11px;border-radius:10px;background:#111e30c9;border:1px solid #ffffff35;font-size:11px;font-weight:900;letter-spacing:.06em;text-shadow:0 2px 3px #000}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#07111bbd;backdrop-filter:blur(6px)}.modal{width:min(440px,100%);padding:30px 26px;text-align:center;border:1px solid #f5d7a45c;border-radius:24px;background:linear-gradient(150deg,#263c50,#111e2d);box-shadow:0 22px 65px #0009}.eyebrow{font-size:10px;letter-spacing:.25em;color:var(--gold);font-weight:900}.modal h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:12px 0}.modal p{color:#c4d0d8;font-size:13px;line-height:1.8}.primary{border:0;border-radius:14px;padding:13px 30px;background:linear-gradient(110deg,#ffe1a7,#c18b65);color:#2c211b;font:900 16px Heebo;box-shadow:0 7px 20px #0005}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px}.control{height:56px;min-width:68px;border-radius:17px;border:1px solid #ffffff35;background:linear-gradient(145deg,#243b50,#111f30);color:#fff;font:900 21px Heebo;box-shadow:0 8px 20px #0005;touch-action:none}.control.jump{min-width:125px;background:linear-gradient(145deg,#f8d9a1,#b77d59);color:#2c211b;font-size:16px}.hint{max-width:260px;text-align:center;color:#aebbc7;font-size:10px;line-height:1.65}.foot{display:flex;justify-content:space-between;color:#718494;font-size:9px;letter-spacing:.18em}
+@media(max-width:620px){.app{padding:9px;gap:9px}.stage{height:60svh;min-height:350px;max-height:620px;border-radius:17px}.stat{min-width:49px;padding:6px 5px}.stat b{font-size:14px}.stat span{font-size:8px}.brand b{font-size:16px}.mark{width:42px;height:42px}.control{min-width:57px;height:51px}.control.jump{min-width:100px}.hint{font-size:9px}.top-actions .action{padding:8px}}
 </style></head><body><main class="app">
-<header><div class="brand"><div class="paw">🐾</div><div><b>MILKA RUN</b><small>THE PAMPLONA CHASE</small></div></div><div class="stats"><div class="stat"><b id="lives">♥ 3</b><span>חיים</span></div><div class="stat"><b id="treats">0</b><span>חטיפים</span></div><div class="stat"><b id="score">0</b><span>ניקוד</span></div><div class="stat"><b id="best">0</b><span>שיא</span></div></div></header>
-<div class="bar"><button class="action" id="pause">Ⅱ השהיה</button><button class="action" id="restart">↻ מהתחלה</button><span class="tag" id="distance">המרחק מהשור: 100%</span></div>
-<section class="stage" id="stage"><canvas id="game" width="960" height="540"></canvas><div class="hud"><span class="tag">PAMPLONA · SPAIN</span><span class="tag" id="speed">SPRINT ×1</span></div><div class="overlay" id="overlay"><div class="modal"><small>A GAME MADE FOR MILKA</small><h1 id="headline">מילקה בורחת<br>מפמפלונה!</h1><p id="desc">רוצו, קפצו מעל המכשולים ואספו חטיפים. אל תתנו לשור להשיג את מילקה!</p><button class="primary" id="start">יאללה, מתחילים!</button></div></div></section>
-<div class="controls"><button class="control" id="brake">◀</button><div class="hint">החזיקו ▶ כדי לרוץ ולהתרחק מהשור<br>קפצו מעל מכשולים ואספו חטיפים</div><button class="control" id="run">▶</button><button class="control jump" id="jump">קפיצה ↑</button></div>
-<footer class="foot"><span>MILKA · THE LITTLE RUNNER</span><span>RUN · JUMP · COLLECT</span></footer>
-</main><script>
-(()=>{
-const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),stage=$('stage');
-const W=960,H=540,G=438;
-let active=false,paused=false,raf=0,last=0,t=0,world=0,score=0,bones=0,lives=3,gap=205,jump=0,vy=0,inv=0,speed=1;
-let obstacles=[],snacks=[],particles=[];
-const keys={run:false,brake:false};
-const dog=new Image();let dogOK=false;dog.onload=()=>{dogOK=true;render()};dog.onerror=()=>{dogOK=false};dog.src='./milka-sprites.svg';
-const bestKey='milkaPamplonaBest',best=()=>+(localStorage.getItem(bestKey)||0);
-function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);render()}
-function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
-function round(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function line(x1,y1,x2,y2,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
-function reset(){t=0;world=0;score=0;bones=0;lives=3;gap=205;jump=0;vy=0;inv=0;speed=1;obstacles=[];snacks=[];particles=[];for(let i=0;i<14;i++){obstacles.push({x:850+i*520+Math.random()*160,type:i%3});snacks.push({x:1110+i*520,y:300+(i%3)*35,got:false})}ui()}
-function ui(){$('lives').textContent='♥ '+lives;$('treats').textContent=bones;$('score').textContent=score;$('best').textContent=best();$('distance').textContent='המרחק מהשור: '+Math.round(gap/2.6)+'%';$('speed').textContent='SPRINT ×'+speed.toFixed(1)}
+<header><div class="brand"><div class="mark">🐾</div><div><b>MILKA RUN</b><small>THE PAMPLONA CHASE</small></div></div>
+<div class="stats"><div class="stat"><b id="lives">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bones">0</b><span>חטיפים</span></div><div class="stat"><b id="score">0</b><span>ניקוד</span></div><div class="stat"><b id="best">0</b><span>שיא</span></div></div></header>
+<div class="top-actions"><button class="action" id="sound">♫ צליל: פעיל</button><button class="action" id="pause">Ⅱ השהיה</button><button class="action" id="restart">↻ מחדש</button></div>
+<section class="stage" id="stage"><canvas id="game" width="1200" height="675"></canvas><div class="hud"><span class="pill">PAMPLONA · SPAIN</span><span class="pill" id="distance">המרחק מהשור · 100%</span></div>
+<div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A LITTLE DOG. A BIG ADVENTURE.</div><h1 id="headline">מילקה בורחת<br>מפמפלונה!</h1><p id="desc">רוצו ברחובות פמפלונה, קפצו מעל מחסומים ואספו חטיפים. השור מתקרב — אל תעצרו!</p><button class="primary" id="start">מתחילים לרוץ</button></div></div></section>
+<div class="controls"><button class="control" id="brake">◀</button><div class="hint">החזיקו ▶ כדי להגביר מהירות<br>קפצו מעל מחסומים ואספו עצמות</div><button class="control" id="run">▶</button><button class="control jump" id="jump">קפיצה ↑</button></div>
+<footer class="foot"><span>MILKA · THE LITTLE RUNNER</span><span>RUN · JUMP · SURVIVE</span></footer></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),cv=$('game'),cx=cv.getContext('2d'),stage=$('stage');
+const W=1200,H=675,GROUND=535;
+let raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,bullGap=260,speed=1,jumpY=0,vy=0,inv=0,active=false,paused=false,soundOn=true,audio=null;
+let obstacles=[],treats=[],dust=[],crowd=[];
+const input={run:false,brake:false};
+const dog=new Image();let dogReady=false;dog.onload=()=>{dogReady=true;draw()};dog.onerror=()=>{dogReady=false};dog.src='./milka-real.webp?v=53';
+const bestKey='milkaPamplonaBest';
+const best=()=>Number(localStorage.getItem(bestKey)||0);
+function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);draw()}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function round(x,y,w,h,r,c){cx.fillStyle=c;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()}
+function ellipse(x,y,rx,ry,c){cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,Math.PI*2);cx.fill()}
+function path(points,fill){cx.beginPath();points.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fillStyle=fill;cx.fill()}
+function line(x,y,X,Y,c,w=2){cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.lineTo(X,Y);cx.stroke()}
+function reset(){time=world=score=bones=0;lives=3;bullGap=260;speed=1;jumpY=vy=inv=0;obstacles=[];treats=[];dust=[];crowd=[];for(let i=0;i<36;i++)crowd.push({x:i*36,y:355+rnd(-8,12),shirt:Math.floor(rnd(0,5)),phase:rnd(0,6)});for(let i=0;i<18;i++){obstacles.push({x:1050+i*620+rnd(0,180),type:i%3,hit:false});for(let j=0;j<3;j++)treats.push({x:1180+i*620+j*54,y:390-Math.sin(j/2*Math.PI)*72,got:false})}ui()}
+function ui(){$('lives').textContent='♥ '+lives;$('bones').textContent=bones;$('score').textContent=score;$('best').textContent=best();$('distance').textContent='המרחק מהשור · '+Math.round(bullGap/2.6)+'%'}
+function audioInit(){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+function tone(f,d=.09,type='sine',vol=.035,slide=0){if(!soundOn)return;audioInit();if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,audio.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),audio.currentTime+d);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
+function sfx(name){if(name==='jump'){tone(360,.13,'triangle',.04,220)}if(name==='bone'){tone(880,.08,'sine',.04,250);setTimeout(()=>tone(1180,.1,'sine',.025),65)}if(name==='hit'){tone(150,.28,'sawtooth',.045,-90)}if(name==='start'){tone(520,.1,'triangle',.03,200);setTimeout(()=>tone(760,.16,'triangle',.03,120),110)}}
 function backdrop(){
- const sky=ctx.createLinearGradient(0,0,0,300);sky.addColorStop(0,'#79cce7');sky.addColorStop(1,'#e9d6a6');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // distant hills
- ctx.fillStyle='#8dbb8a';ctx.beginPath();ctx.moveTo(0,255);for(let x=0;x<=W;x+=80)ctx.lineTo(x,220+Math.sin(x*.009+world*.0004)*22);ctx.lineTo(W,330);ctx.lineTo(0,330);ctx.fill();
- // Spanish town blocks with depth
- for(let i=0;i<10;i++){let x=((i*145-world*.17)%1300+1300)%1300-170,base=294,h=115+(i%4)*27;let colors=['#e9b86f','#d77d63','#f0d39a','#c96d55'];ctx.fillStyle=colors[i%4];ctx.fillRect(x,base-h,132,h+38);ctx.fillStyle='#a65348';ctx.fillRect(x-3,base-h,138,12);for(let j=0;j<3;j++){round(x+15+j*38,base-h+27,20,39,3,'#46727a');ctx.fillStyle='#f7e4bc';ctx.fillRect(x+12+j*38,base-h+23,26,5)}ctx.fillStyle='#fff0d3';ctx.fillRect(x+8,base-12,116,7)}
- // balconies and bunting
- for(let i=0;i<12;i++){let x=((i*92-world*.3)%1100+1100)%1100-60;line(x,0,x,53,'#fff0d6',3);ctx.fillStyle=i%2?'#e64e48':'#f7cb63';ctx.beginPath();ctx.moveTo(x,48);ctx.lineTo(x+38,60);ctx.lineTo(x,73);ctx.fill()}
- // crowd behind safety rails
- ctx.fillStyle='#9e3841';ctx.fillRect(0,303,W,88);for(let row=0;row<3;row++)for(let i=0;i<54;i++){let x=((i*19-world*(.24+row*.04))%1000+1000)%1000,y=313+row*25;ellipse(x,y,4.5,5.5,['#f1c49b','#bd805e','#e6b38c'][i%3]);ctx.fillStyle=['#f2e8d0','#344e5c','#d64b48','#e6bd69'][(i+row)%4];ctx.fillRect(x-4,y+5,8,11)}
- ctx.fillStyle='#f9e8c8';ctx.fillRect(0,391,W,7);ctx.fillStyle='#b17b55';ctx.fillRect(0,398,W,6);
- // sunlit cobblestone road
- ctx.fillStyle='#d7b681';ctx.fillRect(0,404,W,136);ctx.fillStyle='#ad8059';ctx.fillRect(0,G,W,8);
- for(let row=0;row<4;row++)for(let i=0;i<16;i++){let x=((i*76-world*.62+row*37)%1100+1100)%1100-70,y=414+row*33;ctx.strokeStyle='#c59d6d';ctx.lineWidth=2;ctx.strokeRect(x,y,68,27)}
+ const sky=cx.createLinearGradient(0,0,0,450);sky.addColorStop(0,'#78b8d1');sky.addColorStop(.55,'#d8d0b5');sky.addColorStop(1,'#b99a75');cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+ // distant hills and old town silhouette
+ path([[0,330],[0,275],[100,240],[210,270],[330,220],[470,270],[620,235],[770,275],[930,225],[1080,260],[1200,235],[1200,410],[0,410]],'#839b82');
+ for(let i=0;i<11;i++){const x=((i*155-world*.13)%1550+1550)%1550-170,base=425,h=150+(i%4)*38,col=['#d9b77e','#b96f59','#e5cf9f','#c77c61'][i%4];round(x,base-h,142,h+20,2,col);round(x-5,base-h-12,152,16,2,'#8d5147');for(let j=0;j<3;j++){round(x+18+j*39,base-h+35,19,45,4,'#315768');round(x+14+j*39,base-h+28,27,7,2,'#f2dfb8')}round(x+10,base-22,122,9,2,'#f4dfb7');}
+ // balcony rail
+ cx.fillStyle='#6d3e35';cx.fillRect(0,414,W,10);cx.fillStyle='#e8d3a7';cx.fillRect(0,425,W,6);
+ // hanging red/yellow bunting
+ for(let i=0;i<18;i++){const x=((i*83-world*.24)%1320+1320)%1320-60;line(x,0,x,70,'#f2e7cf',2);path([[x,62],[x+36,72],[x,88]],i%2?'#e1b64f':'#c94d42')}
+ drawCrowd();
+ // rail and street
+ round(0,463,W,13,2,'#9b694c');round(0,475,W,7,2,'#f0d8ad');cx.fillStyle='#c49b6e';cx.fillRect(0,482,W,193);
+ // cobbles
+ for(let row=0;row<5;row++)for(let i=0;i<19;i++){const x=((i*73-world*.55+row*35)%1330+1330)%1330-65,y=493+row*37;cx.strokeStyle='#ae845f';cx.lineWidth=2;cx.strokeRect(x,y,65,32);line(x+5,y+4,x+59,y+4,'#d7b68a',1)}
+ round(0,GROUND,W,9,2,'#8b6248');
 }
-function drawObstacle(o,x){ctx.save();ctx.translate(x,G);ellipse(0,3,48,7,'#70513b55');if(o.type===0){round(-40,-62,80,58,7,'#b85b3f');round(-45,-70,90,13,5,'#f3d39a');line(-32,-4,-32,0,'#71442e',7);line(32,-4,32,0,'#71442e',7)}else if(o.type===1){round(-44,-50,88,44,5,'#e6bd70');line(-44,-50,44,-50,'#9d573f',8);line(-33,-50,-33,0,'#85543b',7);line(33,-50,33,0,'#85543b',7)}else{round(-30,-70,60,68,8,'#5f8790');round(-36,-76,72,12,5,'#f6d49a')}ctx.restore()}
-function drawTreat(x,y){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*5)*.15);ellipse(-13,0,8,8,'#fff0cf');ellipse(13,0,8,8,'#fff0cf');round(-14,-5,28,10,5,'#f0bd62');ellipse(-22,0,5,6,'#f0bd62');ellipse(22,0,5,6,'#f0bd62');ctx.restore()}
-function drawBull(x,y){ctx.save();ctx.translate(x,y);let gallop=Math.sin(t*16)*8;ellipse(-6,-27,45,26,'#3a2924');ellipse(31,-35,25,25,'#49332b');ellipse(51,-28,16,12,'#6b4a3c');for(let i=0;i<4;i++){let lx=-30+(i%2)*48,z=Math.sin(t*16+i*2)*9;line(lx,-14,lx+z,-2,'#30221e',10);ellipse(lx+z,-1,7,4,'#201815')}line(25,-56,14,-72,'#f2e2c0',5);line(14,-72,4,-69,'#f2e2c0',4);line(43,-56,55,-71,'#f2e2c0',5);line(55,-71,66,-68,'#f2e2c0',4);line(-47,-40,-60,-57,'#30221e',4);ellipse(56,-35,3,3,'#fff');ellipse(57,-35,1.5,1.5,'#17110f');ctx.restore()}
-function drawMilka(){
- const x=350,y=G-jump;ellipse(x,G+3,47,8,'#73543c66');ctx.save();ctx.translate(x,y);
- if(inv>0&&Math.floor(t*18)%2)ctx.globalAlpha=.35;
- if(dogOK){
-  const airborne=jump>24;
-  const frame=airborne?5:(active&&keys.run?Math.floor(t*13)%8:0);
-  const sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
-  ctx.drawImage(dog,sx,sy,256,256,-86,-140,172,172);
- }else{
-  ellipse(-3,-57,48,35,'#f3e6d3');ellipse(30,-70,30,34,'#f5e8d5');ellipse(10,-82,16,25,'#9a684c');ellipse(42,-83,15,24,'#81543f');ellipse(48,-65,7,6,'#241916');ellipse(56,-59,9,6,'#30201b');
- }
- ctx.restore();
-}function render(){ctx.clearRect(0,0,W,H);backdrop();for(const o of obstacles){let x=o.x-world;if(x>-100&&x<1050)drawObstacle(o,x)}for(const s of snacks){let x=s.x-world;if(!s.got&&x>-30&&x<1000)drawTreat(x,s.y)}drawBull(105-gap*.35,G+1);drawMilka();for(const p of particles){ellipse(p.x,p.y,p.r,p.r,p.color)}}
-function hit(){if(inv>0)return;inv=1.15;lives--;for(let i=0;i<9;i++)particles.push({x:350+(Math.random()-.5)*40,y:G-55,r:2+Math.random()*4,color:'#f5d28b'});if(lives<=0)finish(false);ui()}
-function finish(win){active=false;keys.run=keys.brake=false;let b=best();if(score>b)localStorage.setItem(bestKey,score);ui();$('headline').textContent=win?'מילקה ניצחה את השור!':'השור כמעט תפס את מילקה!';$('desc').textContent='אספתם '+bones+' חטיפים וצברתם '+score+' נקודות. עוד סיבוב?';$('start').textContent='משחקים שוב';$('overlay').style.display='grid';render()}
-function update(dt){t+=dt;inv=Math.max(0,inv-dt);const running=keys.run&&!paused,braking=keys.brake&&!paused;if(running){speed=Math.min(1.65,speed+dt*.9);world+=(300*speed)*dt;gap=Math.min(275,gap+75*dt);score+=Math.floor(25*dt)}else{speed=Math.max(1,speed-dt*1.5);gap=Math.max(72,gap-(braking?90:36)*dt);if(braking)world=Math.max(0,world-100*dt)}if(jump>0||vy>0){vy-=1900*dt;jump+=vy*dt;if(jump<=0){jump=0;vy=0}}for(const o of obstacles){let x=o.x-world;if(!o.hit&&Math.abs(x-350)<52){o.hit=true;if(jump<92)hit();else score+=60}}for(const s of snacks){if(!s.got&&Math.abs(s.x-world-350)<48&&Math.abs(s.y-(G-jump-65))<76){s.got=true;bones++;score+=100}}for(const p of particles){p.x-=60*dt;p.y-=80*dt;p.r-=dt*2}particles=particles.filter(p=>p.r>0);if(gap<=72)finish(false);if(world>obstacles[obstacles.length-1].x+600)finish(true);ui()}
-function loop(now){if(!active||paused)return;let dt=Math.min(.032,(now-last)/1000||0);last=now;update(dt);render();raf=requestAnimationFrame(loop)}
-function start(){reset();active=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';last=performance.now();raf=requestAnimationFrame(loop)}
-function jumpNow(){if(active&&!paused&&jump===0&&vy===0)vy=850}
-function bindHold(id,key){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);keys[key]=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
-bindHold('run','run');bindHold('brake','brake');$('jump').addEventListener('pointerdown',e=>{e.preventDefault();jumpNow()});
-window.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='d')keys.run=true;if(e.key==='ArrowLeft'||e.key==='a')keys.brake=true;if(e.key===' '||e.key==='ArrowUp')jumpNow()});window.addEventListener('keyup',e=>{if(e.key==='ArrowRight'||e.key==='d')keys.run=false;if(e.key==='ArrowLeft'||e.key==='a')keys.brake=false});window.addEventListener('blur',()=>keys.run=keys.brake=false);
-$('start').addEventListener('click',start);$('restart').addEventListener('click',start);$('pause').addEventListener('click',()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused){cancelAnimationFrame(raf);keys.run=keys.brake=false}else{last=performance.now();raf=requestAnimationFrame(loop)}});
-new ResizeObserver(resize).observe(stage);reset();resize();ui();
+function drawCrowd(){for(let i=0;i<80;i++){const x=((i*17-world*.31)%1230+1230)%1230,y=438+(i%3)*8,phase=time*4+i;ellipse(x,y-8+Math.sin(phase)*1.5,5,7,['#f0c8a0','#d5a47c','#f3d6b4'][i%3]);round(x-5,y-2,10,16,3,['#f0e9d8','#b94645','#344e5b','#d9b45e'][i%4]);}for(let x=0;x<W;x+=38){round(x,452,3,20,1,'#e8d5b5')}}
+function bull(x,y){cx.save();cx.translate(x,y);const gallop=Math.sin(time*17)*6;
+ // shadow
+ ellipse(0,7,78,13,'#30251f44');
+ // rear body, hump and shoulders
+ ellipse(-7,-57,65,43,'#302a28');ellipse(34,-67,43,48,'#3b302c');ellipse(-48,-66,35,31,'#292523');
+ // muscular legs, animated
+ for(let i=0;i<4;i++){const xx=-49+(i%2)*33+(i>1?58:0),swing=Math.sin(time*17+i*Math.PI)*10;cx.save();cx.translate(xx,-34);cx.rotate(swing*.012);round(-8,0,17,48,6,'#292321');round(-9,39,20,9,4,'#171819');cx.restore()}
+ // head & muzzle
+ ellipse(68,-74,32,31,'#493a34');ellipse(87,-56,27,18,'#725448');ellipse(102,-58,7,5,'#171313');
+ // ears
+ ellipse(50,-100,14,8,'#2a2321');ellipse(87,-102,12,7,'#2a2321');
+ // horns with curved tapered paths
+ cx.strokeStyle='#e8d7b6';cx.lineWidth=8;cx.beginPath();cx.moveTo(54,-95);cx.quadraticCurveTo(29,-117,20,-101);cx.stroke();cx.beginPath();cx.moveTo(83,-99);cx.quadraticCurveTo(104,-124,118,-105);cx.stroke();
+ // eye
+ ellipse(77,-81,5,6,'#f4e8cf');ellipse(79,-81,2,3,'#171313');
+ // tail
+ cx.strokeStyle='#282321';cx.lineWidth=6;cx.beginPath();cx.moveTo(-62,-76);cx.quadraticCurveTo(-88,-94,-76,-116);cx.stroke();ellipse(-76,-117,5,7,'#282321');
+ // nose shine
+ ellipse(108,-63,2,2,'#d4a48c');cx.restore()}
+function obstacle(o,x){cx.save();cx.translate(x,GROUND);ellipse(0,5,51,8,'#382a2144');if(o.type===0){round(-43,-68,86,62,6,'#b65e43');round(-48,-77,96,14,4,'#e9c48a');for(let j=-1;j<=1;j++)round(j*25-4,-58,8,36,2,'#e4b77d')}else if(o.type===1){round(-53,-52,106,48,4,'#d8b67b');round(-59,-60,118,12,3,'#77513d');for(let j=-1;j<=1;j++)round(j*39-4,-51,8,50,2,'#704a37')}else{round(-34,-82,68,77,9,'#a94f3d');round(-39,-89,78,14,5,'#e5c58d');round(-24,-71,48,5,2,'#f2d9aa')}cx.restore()}
+function bone(x,y){cx.save();cx.translate(x,y+Math.sin(time*5+x)*5);cx.rotate(Math.sin(time*2)*.1);ellipse(0,0,22,14,'#6d4d2a33');round(-15,-6,30,12,5,'#f4c86d');ellipse(-16,-1,8,8,'#ffe5a0');ellipse(16,-1,8,8,'#ffe5a0');ellipse(-16,-1,3,3,'#fff2cb');ellipse(16,-1,3,3,'#fff2cb');cx.restore()}
+function milka(){const x=355,y=GROUND-jumpY;ellipse(x,GROUND+5,53,10,'#38271e55');cx.save();cx.translate(x,y);if(inv>0&&Math.floor(time*16)%2)cx.globalAlpha=.38;if(dogReady){const bob=active&&input.run?Math.sin(time*17)*3:Math.sin(time*2)*1.5;cx.translate(0,-bob);const scale=jumpY>15?1.06:1;cx.scale(scale,scale);cx.drawImage(dog,-83,-143,166,143)}else{ellipse(0,-58,52,36,'#f4e7d5');ellipse(38,-83,34,36,'#f6e9d8');ellipse(16,-99,13,22,'#9c694d');ellipse(51,-94,14,25,'#4d3932');ellipse(59,-76,7,5,'#211a18')}cx.restore()}
+function draw(){cx.clearRect(0,0,W,H);backdrop();for(const o of obstacles){const x=o.x-world;if(x>-100&&x<W+100)obstacle(o,x)}for(const b of treats){const x=b.x-world;if(!b.got&&x>-30&&x<W+30)bone(x,b.y)}bull(100-bullGap*.3,GROUND+3);milka();for(const p of dust){ellipse(p.x,p.y,p.r,p.r,p.c)}}
+function jump(){if(active&&!paused&&jumpY===0&&vy===0){vy=960;sfx('jump')}}
+function damage(){if(inv>0)return;inv=1.35;lives--;sfx('hit');for(let i=0;i<13;i++)dust.push({x:355+rnd(-30,30),y:GROUND-rnd(15,80),r:rnd(2,6),c:'#f4d29b'});if(lives<=0)end(false);ui()}
+function end(win){active=false;input.run=input.brake=false;if(score>best())localStorage.setItem(bestKey,score);ui();$('headline').textContent=win?'מילקה ברחה מהשור!':'השור כמעט תפס את מילקה!';$('desc').textContent='אספתם '+bones+' חטיפים וצברתם '+score+' נקודות. עוד ריצה אחת?';$('start').textContent='עוד סיבוב';$('overlay').style.display='grid';draw()}
+function update(dt){time+=dt;inv=Math.max(0,inv-dt);const run=input.run&&!paused,brake=input.brake&&!paused;if(run){speed=Math.min(2.05,speed+dt*.72);world+=390*speed*dt;bullGap=Math.min(300,bullGap+82*dt);score+=Math.round(34*dt)}else{speed=Math.max(1,speed-dt*1.5);bullGap=Math.max(70,bullGap-(brake?105:39)*dt);if(brake)world+=85*dt}if(jumpY>0||vy>0){vy-=2200*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;for(let i=0;i<7;i++)dust.push({x:355+rnd(-24,24),y:GROUND-3,r:rnd(2,5),c:'#e7d2b1'})}}for(const o of obstacles){const x=o.x-world;if(!o.hit&&Math.abs(x-355)<62){o.hit=true;if(jumpY<103)damage();else score+=75}}for(const b of treats){if(!b.got&&Math.abs(b.x-world-355)<48&&Math.abs(b.y-(GROUND-jumpY-80))<70){b.got=true;bones++;score+=120;sfx('bone')}}for(const p of dust){p.x-=90*dt;p.y-=35*dt;p.r-=dt*2}dust=dust.filter(p=>p.r>0);if(bullGap<=70)end(false);if(world>obstacles[obstacles.length-1].x+900)end(true);ui()}
+function loop(now){if(!active||paused)return;const dt=Math.min(.03,(now-last)/1000||0);last=now;update(dt);draw();raf=requestAnimationFrame(loop)}
+function start(){audioInit();reset();active=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';sfx('start');last=performance.now();raf=requestAnimationFrame(loop)}
+function hold(id,k){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.setPointerCapture?.(e.pointerId);input[k]=true});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>input[k]=false)}
+hold('run','run');hold('brake','brake');$('jump').addEventListener('pointerdown',e=>{e.preventDefault();audioInit();jump()});
+window.addEventListener('keydown',e=>{if(['ArrowRight','d',' ' ,'ArrowUp','ArrowLeft','a'].includes(e.key))e.preventDefault();if(e.key==='ArrowRight'||e.key==='d')input.run=true;if(e.key==='ArrowLeft'||e.key==='a')input.brake=true;if(e.key===' '||e.key==='ArrowUp')jump()});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowRight'||e.key==='d')input.run=false;if(e.key==='ArrowLeft'||e.key==='a')input.brake=false});window.addEventListener('blur',()=>{input.run=input.brake=false});
+$('start').onclick=start;$('restart').onclick=start;$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused){cancelAnimationFrame(raf);input.run=input.brake=false}else{last=performance.now();raf=requestAnimationFrame(loop)}};
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='♫ צליל: '+(soundOn?'פעיל':'כבוי');if(soundOn){audioInit();sfx('start')}};
+new ResizeObserver(resize).observe(stage);reset();resize();
 })();
 </script></body></html>
