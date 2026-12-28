@@ -3,30 +3,49 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101b2a"><title>Milka Run — Pamplona</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap');
-:root{--ink:#f8f2e8;--muted:#aebbc7;--gold:#ff9bd3;--panel:#111f30;--line:#ffffff20}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,canvas,.stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button{touch-action:manipulation}button:focus{outline:none}::selection{background:transparent;color:inherit}
-html,body{margin:0;min-height:100%;background:#090f1c;color:var(--ink);font-family:Heebo,Arial}
-body{background:radial-gradient(ellipse at 50% -10%,#38203c,#0b1422 68%)}
-.app{width:min(1120px,100%);margin:auto;padding:clamp(10px,2vw,22px);display:grid;gap:12px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#ffe0a7,#bb805b);display:grid;place-items:center;color:#33231b;font-size:27px;box-shadow:0 7px 22px #0005}
-.brand b{display:block;font-size:20px;letter-spacing:.14em}.brand small{color:#9eafbd;letter-spacing:.22em;font-size:9px}
-.stats{display:flex;gap:7px}.stat{min-width:65px;text-align:center;padding:7px 10px;background:#ffffff09;border:1px solid var(--line);border-radius:13px}.stat b{display:block;font-size:18px}.stat span{font-size:9px;color:var(--muted)}
-.top-actions{display:flex;gap:8px}.action{background:#ffffff0c;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 13px;font:800 12px Heebo}
-.stage{height:min(69svh,740px);min-height:390px;position:relative;overflow:hidden;border-radius:24px;border:1px solid #ff9bd388;box-shadow:0 28px 70px #0008,0 0 34px #ff4fa544,inset 0 0 35px #fff2;background:#8ac9d2} .stage:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff25,inset 0 -45px 80px #120b1d38} canvas{image-rendering:auto}
-canvas{width:100%;height:100%;display:block;touch-action:none}
-.hud{position:absolute;inset:14px 15px auto;display:flex;justify-content:space-between;pointer-events:none}.pill{padding:7px 11px;border-radius:10px;background:#111e30c9;border:1px solid #ffffff35;font-size:11px;font-weight:900;letter-spacing:.06em;text-shadow:0 2px 3px #000}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#07111bbd;backdrop-filter:blur(6px)}.modal{width:min(440px,100%);padding:30px 26px;text-align:center;border:1px solid #ffb9e477;border-radius:26px;background:linear-gradient(150deg,#392a43ee,#111e2df2);box-shadow:0 22px 65px #0009,0 0 35px #ff70bf22;backdrop-filter:blur(16px)}.eyebrow{font-size:10px;letter-spacing:.25em;color:var(--gold);font-weight:900}.modal h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:12px 0}.modal p{color:#c4d0d8;font-size:13px;line-height:1.8}.primary{border:0;border-radius:14px;padding:13px 30px;background:linear-gradient(110deg,#ffe1a7,#c18b65);color:#2c211b;font:900 16px Heebo;box-shadow:0 7px 20px #0005}
-.controls{display:flex;align-items:center;justify-content:center;gap:12px}.control{height:56px;min-width:68px;border-radius:17px;border:1px solid #ffffff35;background:linear-gradient(145deg,#54284d,#21182d);border-color:#ff9bd377;color:#ffe6f6;font:900 21px Heebo;box-shadow:0 0 20px #ff4fa544,0 8px 20px #0005;touch-action:none}.control.jump{min-width:125px;background:linear-gradient(145deg,#ffb9e4,#d94d9e);border-color:#ffe0f3;color:#35152d;font-size:16px;box-shadow:0 0 22px #ff4fa566}.hint{max-width:260px;text-align:center;color:#aebbc7;font-size:10px;line-height:1.65}.foot{display:flex;justify-content:space-between;color:#718494;font-size:9px;letter-spacing:.18em}
-@media(max-width:620px){.app{padding:9px;gap:9px}.stage{height:60svh;min-height:350px;max-height:620px;border-radius:17px}.stat{min-width:49px;padding:6px 5px}.stat b{font-size:14px}.stat span{font-size:8px}.brand b{font-size:16px}.mark{width:42px;height:42px}.control{min-width:57px;height:51px}.control.jump{min-width:100px}.hint{font-size:9px}.top-actions .action{padding:8px}}
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap');
+:root{--ink:#fff8ef;--muted:#b9b3ae;--pink:#ff83c5;--gold:#f5c77d;--panel:#171a25;--line:#ffffff20}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;min-height:100%;background:#090b12;color:var(--ink);font-family:Heebo,Arial}
+body{background:radial-gradient(ellipse at 50% -15%,#382438 0,#171523 38%,#090b12 78%);overflow-x:hidden}
+.app{width:min(920px,100%);margin:auto;padding:clamp(12px,2.5vw,26px);display:grid;gap:15px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 2px}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:45px;height:45px;border-radius:15px;background:linear-gradient(145deg,#ffe3b4,#bd815d);display:grid;place-items:center;color:#33231b;font-size:25px;box-shadow:0 5px 22px #0006}
+.brand b{display:block;font-size:19px;letter-spacing:.16em;font-weight:900}.brand small{display:block;color:#b7a6a9;letter-spacing:.2em;font-size:9px}
+.stats{display:flex;gap:6px}.stat{min-width:58px;text-align:center;padding:6px 8px;background:#ffffff0a;border:1px solid #ffffff18;border-radius:12px;backdrop-filter:blur(12px)}.stat b{display:block;font-size:16px;line-height:1.2}.stat span{font-size:9px;color:var(--muted)}
+.top-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:-7px}.action{background:#ffffff0a;border:1px solid #ffffff1c;color:#eee5e1;border-radius:11px;padding:7px 11px;font:700 11px Heebo}
+.stage{width:100%;aspect-ratio:16/9;height:auto;min-height:0;position:relative;overflow:hidden;border-radius:20px;border:1px solid #ffffff30;box-shadow:0 24px 65px #0009,0 0 0 5px #ffffff06,0 0 36px #e66ca322;background:#8ac9d2}
+.stage:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff24,inset 0 -50px 80px #120b1d45}
+canvas{width:100%;height:100%;display:block;touch-action:none;image-rendering:auto}
+.hud{position:absolute;inset:12px 13px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.pill{padding:6px 10px;border-radius:9px;background:#10131cbd;border:1px solid #ffffff35;font-size:10px;font-weight:800;letter-spacing:.02em;text-shadow:0 2px 3px #000;backdrop-filter:blur(9px)}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:linear-gradient(90deg,#080b13b0,#080b137a,#080b13b0);backdrop-filter:blur(3px)}
+.modal{width:min(390px,94%);padding:clamp(17px,3vw,27px);text-align:center;border:1px solid #ffffff35;border-radius:23px;background:linear-gradient(145deg,#292331ed,#111721f2);box-shadow:0 24px 70px #000b,0 0 45px #f58bc51c;backdrop-filter:blur(18px)}
+.eyebrow{font-size:9px;letter-spacing:.24em;color:var(--gold);font-weight:900}.modal h1{font-size:clamp(24px,4.2vw,38px);line-height:1.08;margin:9px 0 7px;font-weight:900}.modal p{color:#d4cbd0;font-size:12px;line-height:1.65;margin:8px 0 17px}
+.primary{border:0;border-radius:13px;padding:12px 27px;background:linear-gradient(110deg,#ffe2a9,#f2b5a0 55%,#e77ab8);color:#281c24;font:900 15px Heebo;box-shadow:0 7px 22px #e66ca344, inset 0 1px #fff9}
+.controls{display:grid;grid-template-columns:1fr 1fr 1.3fr;align-items:stretch;gap:10px;margin-top:1px}
+.control{height:58px;min-width:0;border-radius:16px;border:1px solid #ffffff27;background:linear-gradient(145deg,#292434,#171722);color:#fff1e9;font:900 19px Heebo;box-shadow:0 8px 22px #0005,inset 0 1px #ffffff12;touch-action:none}
+.control:active{transform:translateY(2px);filter:brightness(1.2)}
+.control.jump{background:linear-gradient(135deg,#ffb3d8,#e76cae);border:1px solid #ffd9ed;color:#35172b;font-size:16px;box-shadow:0 7px 25px #e66ca344,inset 0 1px #fff9}
+.hint{display:none}.foot{display:flex;justify-content:space-between;color:#807985;font-size:8px;letter-spacing:.18em;padding:0 3px}
+@media(max-width:620px){
+ .app{padding:10px 11px calc(12px + env(safe-area-inset-bottom));gap:11px;max-width:520px}
+ header{gap:7px}.brand{gap:8px}.brand b{font-size:15px}.brand small{font-size:7px;letter-spacing:.15em}.mark{width:37px;height:37px;border-radius:12px;font-size:21px}
+ .stats{gap:4px}.stat{min-width:43px;padding:5px 4px;border-radius:10px}.stat b{font-size:13px}.stat span{font-size:8px}
+ .top-actions{margin-top:-3px;gap:6px}.action{font-size:10px;padding:7px 9px}
+ .stage{border-radius:15px;box-shadow:0 17px 38px #0009,0 0 0 3px #ffffff06,0 0 24px #e66ca322}
+ .hud{inset:8px 8px auto}.pill{font-size:9px;padding:5px 7px}
+ .modal{width:min(310px,92%);padding:15px 16px;border-radius:18px}.eyebrow{font-size:8px}.modal h1{font-size:25px;margin:7px 0}.modal p{font-size:10px;line-height:1.5;margin:6px 0 11px}.primary{padding:10px 23px;font-size:13px}
+ .controls{gap:7px}.control{height:52px;border-radius:14px;font-size:17px}.control.jump{font-size:14px}
+ .foot{font-size:7px}
+}
+@media(max-width:370px){.stats .stat{min-width:38px}.brand small{display:none}.control{height:48px}}
 </style></head><body><main class="app">
 <header><div class="brand"><div class="mark">🐾</div><div><b>MILKA RUN</b><small>THE PAMPLONA CHASE</small></div></div>
 <div class="stats"><div class="stat"><b id="lives">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bones">0</b><span>חטיפים</span></div><div class="stat"><b id="score">0</b><span>ניקוד</span></div><div class="stat"><b id="best">0</b><span>שיא</span></div></div></header>
-<div class="top-actions"><button class="action" id="sound">♫ צליל: פעיל</button><button class="action" id="pause">Ⅱ השהיה</button><button class="action" id="restart">↻ מחדש</button></div>
+<div class="top-actions"><button class="action" id="sound">♫ צליל</button><button class="action" id="pause">Ⅱ השהיה</button><button class="action" id="restart">↻ איפוס</button></div>
 <section class="stage" id="stage"><canvas id="game" width="1200" height="675"></canvas><div class="hud"><span class="pill" id="levelLabel">שלב 1 · הרחובות העתיקים</span><span class="pill" id="distance">המרחק מהשור · 100%</span></div>
 <div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A LITTLE DOG. A BIG ADVENTURE.</div><h1 id="headline">מילקה בורחת<br>מפמפלונה!</h1><p id="desc">רוצו ברחובות פמפלונה, קפצו מעל מחסומים ואספו חטיפים. השור מתקרב — אל תעצרו!</p><button class="primary" id="start">מתחילים לרוץ</button></div></div></section>
-<div class="controls"><button class="control" id="brake">◀</button><div class="hint">החזיקו ▶ כדי להגביר מהירות<br>קפצו מעל מחסומים ואספו עצמות</div><button class="control" id="run">▶</button><button class="control jump" id="jump">קפיצה ↑</button></div>
+<div class="controls"><button class="control" id="brake" aria-label="האטה">◀ האטה</button><button class="control" id="run" aria-label="ריצה">ריצה ▶</button><button class="control jump" id="jump">קפיצה ↑</button></div>
 <footer class="foot"><span>MILKA · THE LITTLE RUNNER</span><span>RUN · JUMP · SURVIVE</span></footer></main>
 <script>
 (()=>{'use strict';
@@ -55,7 +74,7 @@ Object.entries(obstacleArt).forEach(([key,art])=>{const im=new Image();im.onload
 const obstacleKey={0:'barrel',2:'cart',3:'flags',4:'crates',5:'crates',7:'crates',8:'flags',9:'fountain',10:'cafe',11:'drums',12:'flowers'};
 const bestKey='milkaPamplonaBest';
 const best=()=>Number(localStorage.getItem(bestKey)||0);
-function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';draw()}
+function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const scale=Math.min(cv.width/W,cv.height/H),ox=(cv.width-W*scale)/2,oy=(cv.height-H*scale)/2;cx.setTransform(scale,0,0,scale,ox,oy);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';draw()}
 function rnd(a,b){return a+Math.random()*(b-a)}
 function round(x,y,w,h,r,c){cx.fillStyle=c;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()}
 function ellipse(x,y,rx,ry,c){cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,Math.PI*2);cx.fill()}
