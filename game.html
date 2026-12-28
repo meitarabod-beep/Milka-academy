@@ -32,7 +32,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 (()=>{'use strict';
 const $=id=>document.getElementById(id),cv=$('game'),cx=cv.getContext('2d'),stage=$('stage');
 const W=1200,H=675,GROUND=535;
-let raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,bullGap=260,speed=1,jumpY=0,vy=0,inv=0,active=false,paused=false,soundOn=true,audio=null;
+let raf=0,last=0,time=0,world=0,score=0,bones=0,lives=3,bullGap=260,speed=1,jumpY=0,vy=0,inv=0,shake=0,dustClock=0,active=false,paused=false,soundOn=true,audio=null;
 let obstacles=[],treats=[],dust=[],crowd=[];
 const input={run:false,brake:false};
 const dog=new Image();let dogReady=false;dog.onload=()=>{dogReady=true;draw()};dog.onerror=()=>{dogReady=false};dog.src='./assets/milka-run-atlas.png?v=3';
@@ -46,7 +46,7 @@ function round(x,y,w,h,r,c){cx.fillStyle=c;cx.beginPath();cx.roundRect(x,y,w,h,r
 function ellipse(x,y,rx,ry,c){cx.fillStyle=c;cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,Math.PI*2);cx.fill()}
 function path(points,fill){cx.beginPath();points.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fillStyle=fill;cx.fill()}
 function line(x,y,X,Y,c,w=2){cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();cx.moveTo(x,y);cx.lineTo(X,Y);cx.stroke()}
-function reset(){time=world=score=bones=0;lives=3;bullGap=260;speed=1;jumpY=vy=inv=0;obstacles=[];treats=[];dust=[];crowd=[];for(let i=0;i<36;i++)crowd.push({x:i*36,y:355+rnd(-8,12),shirt:Math.floor(rnd(0,5)),phase:rnd(0,6)});for(let i=0;i<18;i++){obstacles.push({x:1050+i*620+rnd(0,180),type:i%3,hit:false});for(let j=0;j<3;j++)treats.push({x:1180+i*620+j*54,y:390-Math.sin(j/2*Math.PI)*72,got:false})}ui()}
+function reset(){time=world=score=bones=0;lives=3;bullGap=260;speed=1;jumpY=vy=inv=shake=dustClock=0;obstacles=[];treats=[];dust=[];crowd=[];for(let i=0;i<36;i++)crowd.push({x:i*36,y:355+rnd(-8,12),shirt:Math.floor(rnd(0,5)),phase:rnd(0,6)});for(let i=0;i<18;i++){obstacles.push({x:1050+i*620+rnd(0,180),type:i%3,hit:false});for(let j=0;j<3;j++)treats.push({x:1180+i*620+j*54,y:390-Math.sin(j/2*Math.PI)*72,got:false})}ui()}
 function ui(){$('lives').textContent='♥ '+lives;$('bones').textContent=bones;$('score').textContent=score;$('best').textContent=best();$('distance').textContent='המרחק מהשור · '+Math.round(bullGap/2.6)+'%'}
 function audioInit(){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
 function tone(f,d=.09,type='sine',vol=.035,slide=0){if(!soundOn)return;audioInit();if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,audio.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),audio.currentTime+d);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
@@ -107,18 +107,18 @@ function milka(){
  cx.restore();
 }
 function draw(){
- cx.clearRect(0,0,W,H);backdrop();drawCrowd();
+ cx.clearRect(0,0,W,H);cx.save();if(shake>0)cx.translate(rnd(-shake,shake),rnd(-shake*.45,shake*.45));backdrop();drawCrowd();
  // atmospheric depth: a soft vignette keeps the runner and hazards readable
  const vignette=cx.createRadialGradient(W*.5,H*.48,180,W*.5,H*.48,760);vignette.addColorStop(0,'#08101a00');vignette.addColorStop(1,'#08101a45');cx.fillStyle=vignette;cx.fillRect(0,0,W,H);
  for(const o of obstacles){const x=o.x-world;if(x>-100&&x<W+100)obstacle(o,x)}
  for(const b of treats){const x=b.x-world;if(!b.got&&x>-30&&x<W+30)bone(x,b.y)}
  bull(155-bullGap*.25,GROUND+8);milka();
- for(const p of dust)ellipse(p.x,p.y,p.r,p.r,p.c);
+ for(const p of dust){cx.globalAlpha=Math.max(0,Math.min(1,p.life===undefined?1:p.life));ellipse(p.x,p.y,p.r,p.r,p.c);cx.globalAlpha=1}cx.restore();
 }
-function jump(){if(active&&!paused&&jumpY===0&&vy===0){vy=960;sfx('jump')}}
-function damage(){if(inv>0)return;inv=1.35;lives--;sfx('hit');for(let i=0;i<13;i++)dust.push({x:355+rnd(-30,30),y:GROUND-rnd(15,80),r:rnd(2,6),c:'#f4d29b'});if(lives<=0)end(false);ui()}
+function jump(){if(active&&!paused&&jumpY===0&&vy===0){vy=960;for(let i=0;i<5;i++)dust.push({x:405+rnd(-28,28),y:GROUND-5,r:rnd(3,6),c:'#f1d9b5',vx:rnd(-65,65),vy:rnd(-110,-35),life:.42});sfx('jump')}}
+function damage(){if(inv>0)return;inv=1.35;lives--;shake=13;sfx('hit');for(let i=0;i<18;i++)dust.push({x:405+rnd(-48,48),y:GROUND-rnd(15,90),r:rnd(2,7),c:i%2?'#f4d29b':'#ff9bd3',vx:rnd(-150,150),vy:rnd(-180,25),life:rnd(.35,.7)});if(lives<=0)end(false);ui()}
 function end(win){active=false;input.run=input.brake=false;if(score>best())localStorage.setItem(bestKey,score);ui();$('headline').textContent=win?'מילקה ברחה מהשור!':'השור כמעט תפס את מילקה!';$('desc').textContent='אספתם '+bones+' חטיפים וצברתם '+score+' נקודות. עוד ריצה אחת?';$('start').textContent='עוד סיבוב';$('overlay').style.display='grid';draw()}
-function update(dt){time+=dt;inv=Math.max(0,inv-dt);const run=input.run&&!paused,brake=input.brake&&!paused;if(run){speed=Math.min(2.05,speed+dt*.72);world+=390*speed*dt;bullGap=Math.min(300,bullGap+82*dt);score+=Math.round(34*dt)}else{speed=Math.max(1,speed-dt*1.5);if(brake){bullGap=Math.max(70,bullGap-105*dt);world+=85*dt}}if(jumpY>0||vy>0){vy-=2200*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;for(let i=0;i<7;i++)dust.push({x:355+rnd(-24,24),y:GROUND-3,r:rnd(2,5),c:'#e7d2b1'})}}for(const o of obstacles){const x=o.x-world;if(!o.hit&&Math.abs(x-405)<68){o.hit=true;if(jumpY<112)damage();else{score+=75;tone(640,.07,'triangle',.025,180)}}}for(const b of treats){if(!b.got&&Math.abs(b.x-world-405)<54&&Math.abs(b.y-(GROUND-jumpY-82))<78){b.got=true;bones++;score+=120;sfx('bone')}}for(const p of dust){p.x-=90*dt;p.y-=35*dt;p.r-=dt*2}dust=dust.filter(p=>p.r>0);if(bullGap<=70)end(false);if(world>obstacles[obstacles.length-1].x+900)end(true);ui()}
+function update(dt){time+=dt;inv=Math.max(0,inv-dt);shake=Math.max(0,shake-dt*38);const run=input.run&&!paused,brake=input.brake&&!paused;if(run&&jumpY===0){dustClock+=dt;if(dustClock>.075){dustClock=0;dust.push({x:355+rnd(-10,18),y:GROUND-5,r:rnd(2,4),c:'#e8d3b5',vx:rnd(-90,-25),vy:rnd(-45,-8),life:.32})}}if(run){speed=Math.min(2.05,speed+dt*.72);world+=390*speed*dt;bullGap=Math.min(300,bullGap+82*dt);score+=Math.round(34*dt)}else{speed=Math.max(1,speed-dt*1.5);if(brake){bullGap=Math.max(70,bullGap-105*dt);world+=85*dt}}if(jumpY>0||vy>0){vy-=2200*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;shake=4;for(let i=0;i<10;i++)dust.push({x:405+rnd(-32,32),y:GROUND-3,r:rnd(2,6),c:'#e7d2b1',vx:rnd(-100,100),vy:rnd(-85,-15),life:.38})}}for(const o of obstacles){const x=o.x-world;if(!o.hit&&Math.abs(x-405)<68){o.hit=true;if(jumpY<112)damage();else{score+=75;tone(640,.07,'triangle',.025,180)}}}for(const b of treats){if(!b.got&&Math.abs(b.x-world-405)<54&&Math.abs(b.y-(GROUND-jumpY-82))<78){b.got=true;bones++;score+=120;for(let i=0;i<9;i++)dust.push({x:b.x-world,y:b.y,r:rnd(2,5),c:'#ffe7a0',vx:rnd(-100,100),vy:rnd(-130,30),life:.5});sfx('bone')}}for(const p of dust){p.x+=(p.vx===undefined?-90:p.vx)*dt;p.y+=(p.vy===undefined?-35:p.vy)*dt;if(p.vy!==undefined)p.vy+=260*dt;if(p.life!==undefined)p.life-=dt;p.r-=dt*2}dust=dust.filter(p=>p.r>0&&(p.life===undefined||p.life>0));if(bullGap<=70)end(false);if(world>obstacles[obstacles.length-1].x+900)end(true);ui()}
 function loop(now){if(!active||paused)return;const dt=Math.min(.03,(now-last)/1000||0);last=now;update(dt);draw();raf=requestAnimationFrame(loop)}
 function start(){cancelAnimationFrame(raf);audioInit();reset();active=true;paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ השהיה';sfx('start');last=performance.now();raf=requestAnimationFrame(loop)}
 function hold(id,k){const el=$(id);let heldPointer=null;const release=e=>{if(!e||e.pointerId===heldPointer){input[k]=false;heldPointer=null}};el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();heldPointer=e.pointerId;input[k]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}});el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release);window.addEventListener('blur',()=>release())}
