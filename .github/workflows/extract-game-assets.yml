@@ -1,0 +1,30 @@
+name: Extract game assets
+
+on:
+  push:
+    paths:
+      - 'assets/milka-game-assets.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract PNG assets
+        run: |
+          mkdir -p assets/milka-obstacles
+          unzip -o assets/milka-game-assets.zip -d assets/milka-obstacles
+          find assets/milka-obstacles -type f -maxdepth 3 -print
+      - name: Commit extracted assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/milka-obstacles
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Milka game obstacle assets"
+            git push
+          fi
