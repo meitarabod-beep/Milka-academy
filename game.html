@@ -82,7 +82,7 @@ function backdrop(){
  if(bgReady){const offset=(world*.055)%1260;cx.drawImage(bgImg,0,145,1024,580,-offset,0,1260,715);cx.drawImage(bgImg,0,145,1024,580,1260-offset,0,1260,715)}
  else{const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#79aebd');sky.addColorStop(.62,'#c9b99c');sky.addColorStop(1,'#8c6549');cx.fillStyle=sky;cx.fillRect(0,0,W,H)}
  // Bring the camera into a narrow old-town street: two parallax building rows.
- facade('left',0);facade('right',1);
+ facade('left',0);facade('right',1);drawStageDecor();
  // overhead festival bunting between the balconies
  for(let strand=0;strand<3;strand++){const y=82+strand*53;line(0,y,1200,y+Math.sin(time+strand)*8,'#5b4036',2);for(let k=0;k<15;k++){const x=k*86-((world*.22)%86),yy=y+Math.sin(x*.01+time)*8;path([[x,yy],[x+17,yy+3],[x+9,yy+27]],k%3===0?'#b93f3b':k%3===1?'#f0e3cc':'#d7a34e')}}
  // cobbled street with staggered perspective seams
@@ -92,6 +92,18 @@ function backdrop(){
  cx.fillStyle='#2d241f88';cx.fillRect(0,GROUND-2,W,12);
  const shade=cx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#081a2810');shade.addColorStop(1,'#28140b55');cx.fillStyle=shade;cx.fillRect(0,0,W,H);
  for(let i=0;i<42;i++){const x=((i*79-world*.34+time*8)%1250+1250)%1250,y=35+(i*43)%420+Math.sin(time*2+i)*5;cx.save();cx.translate(x,y);cx.rotate(time*.7+i);cx.fillStyle=i%2?'#f2c66e':'#d84c52';cx.fillRect(-3,-5,6,10);cx.restore()}
+}
+function drawStageDecor(){
+ const s=stageIndex;
+ if(s===1){ // bustling market lane
+  for(let side=0;side<2;side++){const x=side?W-205:18;round(x,250,185,18,5,'#5a3327');path([[x-8,252],[x+193,252],[x+174,305],[x+8,305]],side?'#a83e39':'#c58a43');for(let k=0;k<6;k++)line(x+12+k*29,260,x+20+k*27,302,'#f0d6b0',3);for(let k=0;k<5;k++)ellipse(x+22+k*34,245,8,8,k%2?'#c83f38':'#e7b14f')}
+ }else if(s===2){ // festival plaza arch
+  round(380,95,440,15,7,'#6b4935');round(395,95,18,135,5,'#8c6040');round(787,95,18,135,5,'#8c6040');path([[405,100],[795,100],[770,145],[430,145]],'#b23d42');cx.fillStyle='#f4dcb6';cx.font='900 24px Heebo';cx.textAlign='center';cx.fillText('FIESTA  ·  PAMPLONA',600,132);for(let k=0;k<13;k++){const x=410+k*30;path([[x,150],[x+20,150],[x+10,176]],k%2?'#f1d7a5':'#b33d43')}
+ }else if(s===3){ // tight alley overhead cables and lanterns
+  for(let k=0;k<5;k++){const y=95+k*52;line(0,y,1200,y+18,'#3c2b28',3);for(let x=90+k*41;x<1200;x+=210){line(x,y+5,x,y+30,'#3b2824',2);round(x-10,y+25,20,28,7,'#e3a34f');round(x-6,y+29,12,20,5,'#ffe0a0')}}
+ }else if(s===4){ // grand final festival lights
+  for(let strand=0;strand<4;strand++){const y=60+strand*64;line(0,y,1200,y+Math.sin(time*2+strand)*20,'#59362f',3);for(let k=0;k<18;k++){const x=k*72-((world*.15)%72),yy=y+Math.sin(time*2+x*.01)*12;ellipse(x,yy+12,7,10,k%2?'#f4d18a':'#f08abf');ellipse(x,yy+12,3,5,'#fff1c9')}}
+ }
 }
 function drawCrowd(){for(let i=0;i<80;i++){const x=((i*17-world*.31)%1230+1230)%1230,y=438+(i%3)*8,phase=time*4+i;ellipse(x,y-8+Math.sin(phase)*1.5,5,7,['#f0c8a0','#d5a47c','#f3d6b4'][i%3]);round(x-5,y-2,10,16,3,['#f0e9d8','#b94645','#344e5b','#d9b45e'][i%4]);}for(let x=0;x<W;x+=38){round(x,452,3,20,1,'#e8d5b5')}}
 function bull(x,y){
