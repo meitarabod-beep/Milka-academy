@@ -144,19 +144,6 @@ function backdrop(){
  for(let strand=0;strand<3;strand++){const y=82+strand*53;line(0,y,W,y+Math.sin(time+strand)*8,'#5b4036',2);for(let k=0;k<15;k++){const x=k*86-((world*.22)%86),yy=y+Math.sin(x*.01+time)*8;path([[x,yy],[x+17,yy+3],[x+9,yy+27]],k%3===0?'#b93f3b':k%3===1?'#f0e3cc':'#d7a34e')}}
  path([[0,GROUND],[W,GROUND],[W,H],[0,H]],'#5c493b');
  for(let row=0;row<5;row++)for(let i=0;i<14;i++){const x=((i*58-world*(.72+row*.08)+row*27)%760+760)%760-60,y=GROUND+10+row*28;round(x,y,53,23,3,(i+row)%2?'#a17c5c':'#b18d6a');line(x+4,y+19,x+47,y+19,'#6f513c',1)}
- // Replace the distracting cyan side strips with matching warm stone edging.
- // Fully cover both former cyan edge rails with the same stone paving.
- for(const side of [0,W-64]){
-  cx.fillStyle='#5c493b';cx.fillRect(side,GROUND+3,64,H-GROUND-3);
-  for(let row=0;row<5;row++){
-   const y=GROUND+10+row*28;
-   for(let col=0;col<2;col++){
-    const x=side+4+col*30;
-    round(x,y,27,23,3,(row+col)%2?'#a17c5c':'#b18d6a');
-    line(x+3,y+19,x+23,y+19,'#6f513c',1);
-   }
-  }
- }
  cx.fillStyle='#2d241f88';cx.fillRect(0,GROUND-2,W,12);
  const shade=cx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#081a2810');shade.addColorStop(.62,'#28140b12');shade.addColorStop(1,'#28140b55');cx.fillStyle=shade;cx.fillRect(0,0,W,H);
  for(let i=0;i<42;i++){const x=((i*79-world*.34+time*8)%1250+1250)%1250,y=35+(i*43)%420+Math.sin(time*2+i)*5;cx.save();cx.translate(x,y);cx.rotate(time*.7+i);cx.fillStyle=i%2?'#f2c66e':'#d84c52';cx.fillRect(-3,-5,6,10);cx.restore()}
@@ -221,13 +208,17 @@ function draw(){cx.clearRect(0,0,W,H);cx.save();if(shake>0)cx.translate(rnd(-sha
  for(const v of visibleObstacles){const p=project(v.x);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);obstacle(v.o,p.x);cx.restore()}
  for(const b of treats){const x=b.x-world;if(!b.got&&x>-30&&x<W+30){const p=project(x);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);bone(p.x,b.y);cx.restore()}}
  const finishScreenX=finishX-world;if(finishScreenX>-80&&finishScreenX<W+100){const p=project(finishScreenX);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);drawFinish(p.x);cx.restore()}bull(PLAYER_X-230+(350-bullGap)*.43,GROUND+8);for(const k of krabby){const x=k.x-world;if(!k.got&&x>-35&&x<W+35)drawKrabby(k,x)}for(const st of stars){const x=st.x-world;if(!st.got&&x>-40&&x<W+40)drawStar(st,x)}for(const p of powerups){const x=p.x-world;if(!p.got&&x>-35&&x<W+35)drawPowerup(p,x)}for(const shot of planktonShots){if(shot.x-world>-40&&shot.x-world<W+40)drawShot(shot)}drawPlankton();milka();for(const p of dust){cx.globalAlpha=Math.max(0,Math.min(1,p.life===undefined?1:p.life));ellipse(p.x,p.y,p.r,p.r,p.c);cx.globalAlpha=1}
- // Final edge cleanup: paint over the cyan rails after every scene layer.
- for(const side of [0,W-52]){
-  cx.fillStyle='#5c493b';cx.fillRect(side,GROUND+1,52,H-GROUND-1);
-  for(let row=0;row<5;row++)for(let col=0;col<2;col++){
-   const x=side+3+col*25,y=GROUND+8+row*28;
-   round(x,y,23,23,3,(row+col)%2?'#a17c5c':'#b18d6a');
-   line(x+3,y+19,x+20,y+19,'#6f513c',1);
+ // Repaint the entire lower playfield as one continuous stone floor.
+ // This removes the original cyan rails regardless of their source layer.
+ cx.fillStyle='#5c493b';
+ cx.fillRect(0,GROUND+1,W,H-GROUND-1);
+ for(let row=0;row<5;row++){
+  const y=GROUND+7+row*29;
+  for(let col=0;col<17;col++){
+   const x=col*41-4+(row%2?20:0);
+   if(x>=W)continue;
+   round(x,y,38,24,3,(row+col)%2?'#a17c5c':'#b18d6a');
+   line(x+4,y+20,x+34,y+20,'#6f513c',1);
   }
  }
  cx.restore()}
