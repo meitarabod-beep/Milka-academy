@@ -220,7 +220,17 @@ function draw(){cx.clearRect(0,0,W,H);cx.save();if(shake>0)cx.translate(rnd(-sha
  const visibleObstacles=obstacles.map(o=>({o,x:o.x-world})).filter(v=>v.x>-100&&v.x<W+220).sort((a,b)=>b.x-a.x);
  for(const v of visibleObstacles){const p=project(v.x);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);obstacle(v.o,p.x);cx.restore()}
  for(const b of treats){const x=b.x-world;if(!b.got&&x>-30&&x<W+30){const p=project(x);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);bone(p.x,b.y);cx.restore()}}
- const finishScreenX=finishX-world;if(finishScreenX>-80&&finishScreenX<W+100){const p=project(finishScreenX);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);drawFinish(p.x);cx.restore()}bull(PLAYER_X-230+(350-bullGap)*.43,GROUND+8);for(const k of krabby){const x=k.x-world;if(!k.got&&x>-35&&x<W+35)drawKrabby(k,x)}for(const st of stars){const x=st.x-world;if(!st.got&&x>-40&&x<W+40)drawStar(st,x)}for(const p of powerups){const x=p.x-world;if(!p.got&&x>-35&&x<W+35)drawPowerup(p,x)}for(const shot of planktonShots){if(shot.x-world>-40&&shot.x-world<W+40)drawShot(shot)}drawPlankton();milka();for(const p of dust){cx.globalAlpha=Math.max(0,Math.min(1,p.life===undefined?1:p.life));ellipse(p.x,p.y,p.r,p.r,p.c);cx.globalAlpha=1}cx.restore()}
+ const finishScreenX=finishX-world;if(finishScreenX>-80&&finishScreenX<W+100){const p=project(finishScreenX);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);drawFinish(p.x);cx.restore()}bull(PLAYER_X-230+(350-bullGap)*.43,GROUND+8);for(const k of krabby){const x=k.x-world;if(!k.got&&x>-35&&x<W+35)drawKrabby(k,x)}for(const st of stars){const x=st.x-world;if(!st.got&&x>-40&&x<W+40)drawStar(st,x)}for(const p of powerups){const x=p.x-world;if(!p.got&&x>-35&&x<W+35)drawPowerup(p,x)}for(const shot of planktonShots){if(shot.x-world>-40&&shot.x-world<W+40)drawShot(shot)}drawPlankton();milka();for(const p of dust){cx.globalAlpha=Math.max(0,Math.min(1,p.life===undefined?1:p.life));ellipse(p.x,p.y,p.r,p.r,p.c);cx.globalAlpha=1}
+ // Final edge cleanup: paint over the cyan rails after every scene layer.
+ for(const side of [0,W-52]){
+  cx.fillStyle='#5c493b';cx.fillRect(side,GROUND+1,52,H-GROUND-1);
+  for(let row=0;row<5;row++)for(let col=0;col<2;col++){
+   const x=side+3+col*25,y=GROUND+8+row*28;
+   round(x,y,23,23,3,(row+col)%2?'#a17c5c':'#b18d6a');
+   line(x+3,y+19,x+20,y+19,'#6f513c',1);
+  }
+ }
+ cx.restore()}
 function drawFinish(x){cx.save();cx.translate(x,0);ellipse(0,GROUND+4,70,12,'#21171066');round(-7,GROUND-245,14,245,3,'#714a30');round(105,GROUND-245,14,245,3,'#714a30');round(-12,GROUND-252,138,13,4,'#d2b184');for(let row=0;row<5;row++)for(let col=0;col<8;col++){cx.fillStyle=(row+col)%2?'#f5ead7':'#242126';cx.fillRect(col*16-8,GROUND-238+row*16,16,16)}path([[0,GROUND-260],[0,GROUND-305],[72,GROUND-305],[72,GROUND-260]],'#b73e43');cx.restore()}
 function jump(){if(active&&!paused&&jumpY===0&&vy===0){vy=1100;for(let i=0;i<5;i++)dust.push({x:PLAYER_X+rnd(-28,28),y:GROUND-5,r:rnd(3,6),c:'#f1d9b5',vx:rnd(-65,65),vy:rnd(-110,-35),life:.42});sfx('jump')}}
 function damage(){if(inv>0)return;if(power.shield>0){power.shield=0;inv=1.15;shake=7;sfx('bone');toast('המגן הציל את מילקה! 🛡');ui();return}inv=1.75;lives--;shake=13;sfx('hit');for(let i=0;i<18;i++)dust.push({x:PLAYER_X+rnd(-48,48),y:GROUND-rnd(15,90),r:rnd(2,7),c:i%2?'#f4d29b':'#ff9bd3',vx:rnd(-150,150),vy:rnd(-180,25),life:rnd(.35,.7)});if(lives<=0)end(false);ui()}
