@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Milka Run 3D — Pamplona Chase</title>
+<meta name="theme-color" content="#100e19">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100e19;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 20%,#302538,#100e19 72%)}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:10px;z-index:3}
+.brand{font-weight:900;letter-spacing:.18em;font-size:18px}.sub{font-size:9px;letter-spacing:.25em;color:#b9aebc}.paw{background:#eac38f;color:#35251e;border-radius:14px;padding:12px;font-size:23px}
+#stats{display:flex;gap:6px;justify-content:center;padding:0 12px 10px;z-index:3}.stat{background:#211d2c;border:1px solid #51475b;border-radius:12px;min-width:60px;text-align:center;padding:7px 5px}.stat b{display:block;font-size:17px}.stat small{color:#b8afbd;font-size:10px}
+#viewport{position:relative;flex:1;min-height:0;margin:8px 12px 10px;border:2px solid #89765f;border-radius:20px;overflow:hidden;background:#aebfc2;box-shadow:0 15px 45px #0008}
+#game{display:block;width:100%;height:100%}#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#start{pointer-events:auto;border:1px solid #9e8d9e;background:#1c1828eF;border-radius:24px;padding:24px 22px;text-align:center;width:min(84%,360px);box-shadow:0 18px 60px #0008}#start h1{font-size:28px;margin:4px 0 8px}#start p{color:#d5cbd5;font-size:14px;line-height:1.6;margin:0 0 18px}
+button{font:inherit;color:#fff;border:1px solid #65586b;background:#211e2c;border-radius:16px;padding:13px 18px;font-weight:800;touch-action:none}button:active{transform:scale(.97)}#startBtn{background:linear-gradient(110deg,#ffe0a2,#ed70b4);color:#241727;border:0;width:100%;font-size:18px}
+#message{position:absolute;top:16%;left:50%;transform:translateX(-50%);padding:10px 18px;background:#171322dc;border:1px solid #77627d;border-radius:30px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+#controls{z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px max(14px,env(safe-area-inset-bottom))}#controls button{font-size:15px;min-height:58px}#jump{background:linear-gradient(110deg,#ffc4e2,#e86fb3);color:#251626;border-color:#ffe2f2;font-size:19px}
+#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:10px;color:#fff9;background:#171322a8;padding:6px 12px;border-radius:20px;white-space:nowrap;pointer-events:none}
+@media(min-width:760px){#app{max-width:560px;margin:auto;left:0;right:0;border-inline:1px solid #342b3c}#viewport{margin:12px 16px}#controls{padding:12px 16px 20px}}
+</style></head>
+<body><div id="app">
+<header><div><div class="brand">MILKA RUN</div><div class="sub">THE PAMPLONA CHASE · 3D</div></div><div class="paw">🐾</div></header>
+<div id="stats"><div class="stat"><b id="score">0</b><small>ניקוד</small></div><div class="stat"><b id="distance">0</b><small>מרחק</small></div><div class="stat"><b id="lives">3 ♥</b><small>חיים</small></div><div class="stat"><b id="speed">1×</b><small>קצב</small></div></div>
+<div id="viewport"><canvas id="game"></canvas><div id="overlay"><div id="start"><div style="letter-spacing:.22em;color:#eac38f;font-size:10px;font-weight:900">A LITTLE DOG. A BIG ADVENTURE</div><h1>מילקה בורחת מפמפלונה!</h1><p>התחמקו ממכשולים, אספו חטיפים וברחו מהשור. הזיזו נתיב וקפצו בזמן.</p><button id="startBtn">מתחילים לרוץ</button></div></div><div id="message"></div><div id="hint">החליקו ימינה ושמאלה · קפיצה מעל מכשולים</div></div>
+<div id="controls"><button id="left">◀ נתיב</button><button id="jump">קפיצה ↑</button><button id="right">נתיב ▶</button><button id="brake">האטה</button></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+
+const canvas=document.querySelector('#game'),viewport=document.querySelector('#viewport');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#a9bbc0');scene.fog=new THREE.Fog('#a9bbc0',34,105);
+const camera=new THREE.PerspectiveCamera(49,1,.1,150);camera.position.set(0,7.3,14.8);camera.lookAt(0,1.7,-5);
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x80634a,2.0));
+const sun=new THREE.DirectionalLight(0xffe2b6,3.1);sun.position.set(-9,17,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-15;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9bbdff,.8);fill.position.set(10,8,-10);scene.add(fill);
+const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const asphalt=mat('#c9b18b'),stone1=mat('#d8c39b'),stone2=mat('#bda57e'),cream=mat('#ead8b2'),wood=mat('#70452e'),roof=mat('#392b28'),glass=new THREE.MeshStandardMaterial({color:'#173c49',roughness:.22,metalness:.2}),red=mat('#a53e32'),gold=mat('#d6a34d');
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(18,150),asphalt);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-45);ground.receiveShadow=true;scene.add(ground);
+const world=new THREE.Group();scene.add(world);
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function makeBuilding(x,z,scale=1,seed=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);world.add(g);
+ const facade=[mat('#bd8250'),mat('#d0a06b'),mat('#a96845')][seed%3],trim=mat('#54382b'),sill=mat('#e1bd8b');
+ box(g,4.3,7.2,2.8,facade,0,3.6,0);box(g,4.55,.22,3.02,roof,0,7.25,0);box(g,4.42,.16,2.95,trim,0,.18,0);
+ for(let floor=0;floor<3;floor++)for(let col=0;col<3;col++){
+  const xx=-1.35+col*1.35, yy=1.45+floor*1.72;
+  box(g,.76,1.02,.09,trim,xx,yy,.+1.43);
+  box(g,.57,.78,.06,glass,xx,yy,.+1.49);
+  box(g,.83,.1,.2,sill,xx,yy-.52,1.5);
+  box(g,.08,1.04,.13,sill,xx-.39,yy,1.5);box(g,.08,1.04,.13,sill,xx+.39,yy,1.5);
+  box(g,.7,.07,.17,trim,xx,yy,1.56);
+ }
+ for(let floor=0;floor<2;floor++)for(let col=0;col<2;col++){
+  const xx=-.9+col*1.8,yy=1.15+floor*1.8;
+  box(g,1.15,.12,.62,wood,xx,yy-.45,1.75);
+  box(g,1.15,.09,.62,trim,xx,yy+.12,1.75);
+  for(let k=0;k<5;k++)box(g,.035,.42,.06,gold,xx-.48+k*.24,yy-.18,2.04);
+ }
+ box(g,4.55,.22,3.05,trim,0,7.0,0);
+ return g;
+}
+for(let side of [-1,1])for(let i=0;i<12;i++)makeBuilding(side*(8.2+(i%2)*.8),-i*10-10,Math.max(.52,1-i*.035),i+(side>0?1:0));
+function makeStreetLamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.4,8),trimMat);pole.position.y=1.7;pole.castShadow=true;g.add(pole);const arm=box(g,.8,.08,.08,wood,x>0?-.35:.35,3.3,0);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.17,12,8),new THREE.MeshStandardMaterial({color:'#ffe5a2',emissive:'#ffc66b',emissiveIntensity:1.5}));bulb.position.set(x>0?-.65:.65,3.22,0);g.add(bulb)}
+const trimMat=mat('#51372c');
+for(let side of [-1,1])for(let i=0;i<12;i++)makeStreetLamp(side*6.35,-i*10-8);
+function makeFlagLine(z){const cable=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,13,6),trimMat);cable.rotation.z=Math.PI/2;cable.position.set(0,6.6,z);world.add(cable);for(let i=0;i<19;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,3),[red,gold,cream][i%3]);f.rotation.x=Math.PI;f.position.set(-6.1+i*.68,6.3,z);world.add(f)}}for(let i=0;i<8;i++)makeFlagLine(-i*14-4);
+// Tiled path with repeated modules
+const tiles=new THREE.Group();scene.add(tiles);
+for(let z=8;z>-115;z-=2.4)for(let x=-5.2;x<=5.2;x+=1.3){const tile=new THREE.Mesh(new THREE.BoxGeometry(1.26,.055,2.34),((Math.round(z/2.4)+Math.round(x/1.3))%3===0)?stone2:stone1);tile.position.set(x,-.005,z);tile.receiveShadow=true;tiles.add(tile)}
+// side sidewalks and red festival barriers stay outside the playable road
+for(let side of [-1,1]){const curb=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,130),wood);curb.position.set(side*5.8,.03,-48);world.add(curb);for(let i=0;i<24;i++){const post=box(world,.16,1.05,.16,red,side*6.15,.52,-i*5-4);box(world,.18,.12,1.1,gold,side*6.15,.92,-i*5-4)}}
+// Sprite planes use the real project images; no primitive substitute for Milka or the bull.
+const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
+function texture(url){return new Promise((resolve,reject)=>loader.load(url,t=>{t.colorSpace=THREE.SRGBColorSpace;resolve(t)},undefined,reject))}
+const assets={milka:null,bull:null,barrel:null,crate:null,street:null};
+const assetBase='./assets/';
+const loadTasks=[
+ texture('./milka-real.webp').then(t=>assets.milka=t),
+ texture(assetBase+'pamplona-bull.png').then(t=>assets.bull=t),
+ texture(assetBase+'milka-obstacles/milka_assets/barrel.png').then(t=>assets.barrel=t),
+ texture(assetBase+'milka-obstacles/milka_assets/crate-stack.png').then(t=>assets.crate=t),
+ texture(assetBase+'pamplona-street.png').then(t=>assets.street=t)
+];
+const spriteMat=(t)=>new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.04,side:THREE.DoubleSide,depthWrite:false});
+function makeSprite(t,w,h,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),spriteMat(t));m.position.set(x,y,z);m.castShadow=false;scene.add(m);return m}
+let milka,bull;
+const runnerShadow=new THREE.Mesh(new THREE.CircleGeometry(1.05,24),new THREE.MeshBasicMaterial({color:'#34291f',transparent:true,opacity:.28}));runnerShadow.rotation.x=-Math.PI/2;runnerShadow.position.set(0,.015,4.8);scene.add(runnerShadow);
+const lanes=[-3.4,0,3.4];let lane=1,jumpY=0,jumpV=0,score=0,distance=0,lives=3,speed=15,playing=false,over=false,braking=false,last=0,spawn=0,invuln=0;
+const obstacles=[],treats=[],decorDust=[];
+function spawnObstacle(){const laneIndex=Math.floor(Math.random()*3),kind=Math.random()<.55?'barrel':'crate';const mesh=assets[kind]?makeSprite(assets[kind],kind==='barrel'?2.05:2.25,kind==='barrel'?2.2:2.15,lanes[laneIndex],1.08,-75):null;obstacles.push({lane:laneIndex,z:-75,kind,mesh,hit:false})}
+function spawnTreat(){const laneIndex=Math.floor(Math.random()*3);const geo=new THREE.TorusGeometry(.38,.11,8,20);const m=new THREE.Mesh(geo,gold);m.position.set(lanes[laneIndex],1.15,-75);m.castShadow=true;scene.add(m);treats.push({lane:laneIndex,z:-75,mesh:m})}
+function updateHUD(){document.querySelector('#score').textContent=Math.floor(score);document.querySelector('#distance').textContent=Math.floor(distance)+'m';document.querySelector('#lives').textContent=lives+' ♥';document.querySelector('#speed').textContent=(speed/15).toFixed(1)+'×'}
+function toast(txt){const el=document.querySelector('#message');el.textContent=txt;el.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity='0',1300)}
+function reset(){score=0;distance=0;lives=3;speed=15;lane=1;jumpY=0;jumpV=0;spawn=0;invuln=0;for(const o of obstacles){if(o.mesh)scene.remove(o.mesh)}for(const t of treats)scene.remove(t.mesh);obstacles.length=0;treats.length=0;runner.position.set(0,0,4.8);if(bull)bull.position.set(0,1.65,10.5);updateHUD()}
+const runner=new THREE.Group();scene.add(runner);
+const bullGroup=new THREE.Group();scene.add(bullGroup);
+const bullShadow=new THREE.Mesh(new THREE.CircleGeometry(1.25,24),new THREE.MeshBasicMaterial({color:'#34291f',transparent:true,opacity:.3}));bullShadow.rotation.x=-Math.PI/2;bullShadow.position.set(0,.02,10.3);scene.add(bullShadow);
+function setLane(dir){if(!playing)return;lane=Math.max(0,Math.min(2,lane+dir))}
+function jump(){if(!playing||jumpY>0.02)return;jumpV=9.3}
+document.querySelector('#left').addEventListener('pointerdown',e=>{e.preventDefault();setLane(-1)});
+document.querySelector('#right').addEventListener('pointerdown',e=>{e.preventDefault();setLane(1)});
+document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+document.querySelector('#brake').addEventListener('pointerdown',e=>{e.preventDefault();braking=true});
+for(const ev of ['pointerup','pointercancel','pointerleave'])document.querySelector('#brake').addEventListener(ev,()=>braking=false);
+document.querySelector('#startBtn').addEventListener('click',()=>{if(over)reset();playing=true;over=false;document.querySelector('#overlay').style.display='none';toast('מילקה יצאה לדרך!')});
+let touchX=null;viewport.addEventListener('touchstart',e=>{if(e.target.closest('button')||!playing)return;touchX=e.touches[0].clientX},{passive:true});viewport.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>28)setLane(dx>0?1:-1);touchX=null},{passive:true});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')setLane(-1);if(e.key==='ArrowRight'||e.key==='d')setLane(1);if(e.key===' '||e.key==='ArrowUp')jump()});
+function gameOver(){playing=false;over=true;document.querySelector('#overlay').style.display='flex';document.querySelector('#start h1').textContent='מילקה צריכה הפסקה';document.querySelector('#start p').textContent='ניקוד: '+Math.floor(score)+' · המרחק: '+Math.floor(distance)+' מטר';document.querySelector('#startBtn').textContent='לריצה נוספת'}
+function hit(){if(invuln>0)return;lives--;invuln=1.35;toast('אופס! מילקה נפגעה');if(lives<=0)gameOver();updateHUD()}
+function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(viewport);resize();
+let ready=false;
+Promise.all(loadTasks).then(()=>{ready=true;milka=makeSprite(assets.milka,3.35,3.2,0,1.6,4.8);milka.position.y=1.62;bull=makeSprite(assets.bull,4.5,3.2,0,1.6,10.5);bullGroup.add(bull);bull.position.set(0,1.6,10.5);toast('הדמויות נטענו')}).catch(err=>{console.error('Asset loading failed',err);toast('שגיאה בטעינת נכסי המשחק')});
+const clock=new THREE.Clock();
+function animate(){renderer.setAnimationLoop(()=>{
+ const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ if(playing&&ready){
+  const pace=braking?9:speed;distance+=pace*dt*.8;score+=pace*dt*2;speed=Math.min(23,15+distance*.012);spawn-=dt;
+  if(spawn<=0){spawnObstacle();if(Math.random()<.8)spawnTreat();spawn=Math.max(.72,1.5-distance*.0008)}
+  jumpV-=23*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;
+  runner.position.x=THREE.MathUtils.damp(runner.position.x,lanes[lane],11,dt);runner.position.y=jumpY;
+  if(milka){milka.position.x=runner.position.x;milka.position.y=1.62+jumpY;milka.rotation.z=Math.sin(t*13)*.035;milka.scale.y=1+Math.sin(t*15)*.018}
+  if(bull){bull.position.x=THREE.MathUtils.damp(bull.position.x,runner.position.x-.35,1.5,dt);bull.position.z=10.5+Math.sin(t*8)*.12;bull.position.y=1.62+Math.abs(Math.sin(t*10))*.12}
+  runnerShadow.position.x=runner.position.x;runnerShadow.scale.setScalar(1-jumpY*.035);
+  for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];o.z+=pace*dt;if(o.mesh)o.mesh.position.z=o.z;if(o.z>3.7&&!o.hit&&o.lane===lane){o.hit=true;if(jumpY<1.05)hit()}if(o.z>15){if(o.mesh)scene.remove(o.mesh);obstacles.splice(i,1)}}
+  for(let i=treats.length-1;i>=0;i--){const q=treats[i];q.z+=pace*dt;q.mesh.position.z=q.z;q.mesh.rotation.y+=dt*2;if(q.z>3.5&&q.lane===lane){score+=100;scene.remove(q.mesh);treats.splice(i,1);toast('+100 נקודות')}else if(q.z>15){scene.remove(q.mesh);treats.splice(i,1)}}
+  // Recycle distant scenery to keep geometry count constant.
+  for(const child of world.children){if(child.position.z>16)child.position.z-=140}
+  updateHUD();
+ }
+ if(milka){milka.visible=!(invuln>0&&Math.floor(t*14)%2===0);if(invuln>0)invuln=Math.max(0,invuln-dt)}
+ if(bull&&playing){bull.visible=Math.floor(t*10)%2===0?true:true}
+ renderer.render(scene,camera);
+})}
+animate();
+</script></body></html>
