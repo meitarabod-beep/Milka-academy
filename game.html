@@ -68,7 +68,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;image-rendering:au
 </style></head><body><main class="app">
 <header><div class="brand"><div class="mark">🐾</div><div><b>MILKA RUN</b><small>THE PAMPLONA CHASE</small></div></div>
 <div class="stats"><div class="stat"><b id="lives">♥ 3</b><span>חיים</span></div><div class="stat"><b id="bones">0</b><span>חטיפים</span></div><div class="stat"><b id="score">0</b><span>ניקוד</span></div><div class="stat"><b id="best">0</b><span>שיא</span></div><div class="stat" id="comboStat"><b id="combo">×1</b><span>רצף</span></div></div></header>
-<div class="top-actions"><button class="action" id="sound">♫ צליל</button><button class="action" id="pause">Ⅱ השהיה</button><button class="action" id="restart">↻ איפוס</button></div>
+<div class="top-actions"><button class="action" id="install">⇧ התקנה</button><button class="action" id="sound">♫ צליל</button><button class="action" id="pause">Ⅱ השהיה</button><button class="action" id="restart">↻ איפוס</button></div>
 <section class="stage" id="stage"><canvas id="game" width="675" height="844"></canvas><div class="hud"><span class="pill" id="levelLabel">שלב 1 · הרחובות העתיקים</span><span class="pill" id="distance">המרחק מהשור · 100%</span></div><div class="upgrade-hud"><span class="upgrade-chip" id="shieldChip">🛡 מגן —</span><span class="upgrade-chip" id="magnetChip">🧲 מגנט —</span><span class="upgrade-chip" id="boostChip">⚡ בוסט —</span></div><div class="boss-hud" id="bossHud"><div class="boss-title">PLANKTON · איום בפמפלונה</div><div class="boss-track"><div class="boss-fill" id="bossFill"></div></div></div><div class="toast" id="toast"></div>
 <div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">A LITTLE DOG. A BIG ADVENTURE.</div><h1 id="headline">מילקה בורחת<br>מפמפלונה!</h1><p id="desc">רוצו ברחובות פמפלונה, קפצו מעל מחסומים ואספו חטיפים. השור מתקרב — אל תעצרו!</p><button class="primary" id="start">מתחילים לרוץ</button></div></div></section>
 <div class="controls"><button class="control" id="brake" aria-label="האטה">◀ האטה</button><button class="control" id="run" aria-label="ריצה">ריצה ▶</button><button class="control jump" id="jump">קפיצה ↑</button></div>
@@ -219,6 +219,12 @@ window.addEventListener('keydown',e=>{if(['ArrowRight','d',' ' ,'ArrowUp','Arrow
 window.addEventListener('keyup',e=>{if(e.key==='ArrowRight'||e.key==='d')input.run=false;if(e.key==='ArrowLeft'||e.key==='a')input.brake=false});window.addEventListener('blur',()=>{input.run=input.brake=false});document.addEventListener('visibilitychange',()=>{if(document.hidden){input.run=input.brake=false;if(active&&!paused){paused=true;cancelAnimationFrame(raf);$('pause').textContent='▶ המשך'}}});document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('start').onclick=start;$('restart').onclick=start;$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused){cancelAnimationFrame(raf);input.run=input.brake=false}else{last=performance.now();raf=requestAnimationFrame(loop)}};
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='♫ צליל: '+(soundOn?'פעיל':'כבוי');if(soundOn){audioInit();sfx('start')}};
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+$('install').addEventListener('click',async()=>{
+ if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}
+ alert('כדי להוסיף את Milka Run למסך הבית באייפון:\\n1. פתחו את המשחק ב-Safari.\\n2. לחצו על כפתור השיתוף.\\n3. בחרו ״הוספה למסך הבית״ ואשרו.');
+});
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./game-sw.js').catch(()=>{}))}
 new ResizeObserver(resize).observe(stage);reset();resize();
 let touchStartY=0;stage.addEventListener('touchstart',e=>{touchStartY=e.touches[0]?.clientY||0},{passive:true});stage.addEventListener('touchend',e=>{const endY=e.changedTouches[0]?.clientY||touchStartY;if(touchStartY-endY>24)jump()},{passive:true});
