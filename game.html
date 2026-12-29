@@ -144,6 +144,16 @@ function backdrop(){
  for(let strand=0;strand<3;strand++){const y=82+strand*53;line(0,y,W,y+Math.sin(time+strand)*8,'#5b4036',2);for(let k=0;k<15;k++){const x=k*86-((world*.22)%86),yy=y+Math.sin(x*.01+time)*8;path([[x,yy],[x+17,yy+3],[x+9,yy+27]],k%3===0?'#b93f3b':k%3===1?'#f0e3cc':'#d7a34e')}}
  path([[0,GROUND],[W,GROUND],[W,H],[0,H]],'#5c493b');
  for(let row=0;row<5;row++)for(let i=0;i<14;i++){const x=((i*58-world*(.72+row*.08)+row*27)%760+760)%760-60,y=GROUND+10+row*28;round(x,y,53,23,3,(i+row)%2?'#a17c5c':'#b18d6a');line(x+4,y+19,x+47,y+19,'#6f513c',1)}
+ // Replace the distracting cyan side strips with matching warm stone edging.
+ for(const side of [0,W-38]){
+  round(side,GROUND+5,38,H-GROUND-5,5,'#514035');
+  for(let row=0;row<5;row++){
+   const y=GROUND+11+row*28;
+   round(side+4,y,30,21,4,row%2?'#987452':'#ad8964');
+   line(side+7,y+17,side+31,y+17,'#674a36',1.5);
+  }
+  line(side+2,GROUND+7,side+2,H-5,'#d0ad82',2);
+ }
  cx.fillStyle='#2d241f88';cx.fillRect(0,GROUND-2,W,12);
  const shade=cx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#081a2810');shade.addColorStop(.62,'#28140b12');shade.addColorStop(1,'#28140b55');cx.fillStyle=shade;cx.fillRect(0,0,W,H);
  for(let i=0;i<42;i++){const x=((i*79-world*.34+time*8)%1250+1250)%1250,y=35+(i*43)%420+Math.sin(time*2+i)*5;cx.save();cx.translate(x,y);cx.rotate(time*.7+i);cx.fillStyle=i%2?'#f2c66e':'#d84c52';cx.fillRect(-3,-5,6,10);cx.restore()}
