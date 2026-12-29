@@ -232,7 +232,7 @@ $('install').addEventListener('click',async()=>{
  if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}
  alert('כדי להוסיף את Milka Run למסך הבית באייפון:\\n1. פתחו את המשחק ב-Safari.\\n2. לחצו על כפתור השיתוף.\\n3. בחרו ״הוספה למסך הבית״ ואשרו.');
 });
-if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./game-sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./game-sw.js',{updateViaCache:'none'}).catch(()=>{}))}
 new ResizeObserver(resize).observe(stage);reset();resize();
 let touchStartY=0;stage.addEventListener('touchstart',e=>{touchStartY=e.touches[0]?.clientY||0},{passive:true});stage.addEventListener('touchend',e=>{const endY=e.changedTouches[0]?.clientY||touchStartY;if(touchStartY-endY>24)jump()},{passive:true});
 })();
