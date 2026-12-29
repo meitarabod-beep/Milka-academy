@@ -19,5 +19,5 @@ self.addEventListener('fetch',event=>{
  if(request.mode==='navigate'&&new URL(request.url).pathname.endsWith('/game.html')){
   event.respondWith(fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('./game.html',copy))}return response}).catch(()=>caches.match('./game.html')));return
  }
- event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}return response}));
+ event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}return response})));
 });
