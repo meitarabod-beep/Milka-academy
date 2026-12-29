@@ -167,7 +167,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
  function render(t){if(!ready||!renderer||!camera)return;camera.position.x=Math.sin(t*.22)*.10;camera.position.y=7.6+Math.sin(t*.4)*.035;camera.lookAt(Math.sin(t*.18)*.06,4,-25);lanterns.forEach((l,i)=>{l.material.emissiveIntensity=.8+.28*Math.sin(t*2+i)});flags.forEach((f,i)=>f.rotation.z=Math.sin(t*2.1+i*.6)*.065);renderer.render(scene,camera)}
  function update(dt,running,pace,stageIndex,actors){if(!ready)return;const t=performance.now()*.001;if(stageIndex!==lastStage){lastStage=stageIndex;scene.fog.color.set(stageIndex>=3?'#25313a':'#9eabb0');scene.background.set(stageIndex>=3?'#25313a':'#9eabb0');scene.fog.density=stageIndex>=3?.021:.012}if(running){for(const g of movers){g.position.z+=dt*pace*4;if(g.position.z>18)g.position.z-=76}if(window.__milkaBunting){window.__milkaBunting.position.z+=dt*pace*1.1;if(window.__milkaBunting.position.z>0)window.__milkaBunting.position.z=-13}}syncActors(actors);render(t)}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;canvas.style.display='none';window.MilkaWorld3D=null;console.warn('3D context lost; classic renderer enabled')},{passive:false});
- try{build();window.addEventListener('resize',resize,{passive:true});window.MilkaWorld3D={update}}
+ try{build();window.addEventListener('resize',resize,{passive:true});window.MilkaWorld3D={update,iconTex}}
  catch(e){console.warn('3D renderer fallback',e);canvas.style.display='none';window.MilkaWorld3D=null}
 })();
 </script>
