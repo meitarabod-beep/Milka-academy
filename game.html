@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b2a"><title>Milka Run — Pamplona</title>
+<meta name="theme-color" content="#101b2a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Milka Run"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/milka-app-icon.svg" type="image/svg+xml"><title>Milka Run — Pamplona</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap');
 :root{--ink:#fff8ef;--muted:#b9b3ae;--pink:#ff83c5;--gold:#f5c77d;--panel:#171a25;--line:#ffffff20}
@@ -39,6 +39,30 @@ canvas{width:100%;height:100%;display:block;touch-action:none;image-rendering:au
  .foot{font-size:7px}
 }
 @media(max-width:370px){.stats .stat{min-width:38px}.brand small{display:none}.control{height:48px}}
+@media(max-width:620px){
+ body{min-height:100svh;overscroll-behavior:none}
+ .app{min-height:100svh;min-height:100dvh;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));gap:9px;grid-template-rows:auto auto minmax(0,1fr) auto}
+ header{min-height:42px}
+ .stage{height:auto;min-height:0;max-height:58svh;aspect-ratio:4/5;align-self:center;width:100%}
+ .controls{gap:8px;margin-bottom:2px}
+ .control{height:clamp(48px,7.2svh,62px);font-size:clamp(14px,3.8vw,18px)}
+ .control.jump{font-size:clamp(14px,3.8vw,17px)}
+ .foot{display:none}
+}
+@media(max-height:740px) and (max-width:620px){
+ .app{gap:7px;padding-left:9px;padding-right:9px}
+ .stage{max-height:51svh}
+ .controls{gap:6px}
+ .control{height:48px}
+ .top-actions{margin-top:-2px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .app{width:100%;max-width:none;min-height:100svh;padding:6px 12px;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:auto auto 1fr;gap:6px}
+ header{grid-column:1;grid-row:1}.top-actions{grid-column:1;grid-row:2;justify-content:flex-start}
+ .stage{grid-column:1;grid-row:3;height:calc(100svh - 96px);max-height:none;width:auto;aspect-ratio:16/9;justify-self:center}
+ .controls{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;justify-content:center}
+ .control{height:58px}.foot{display:none}
+}
 
 #comboStat{transition:transform .18s,color .18s}.upgrade-hud{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:7px;pointer-events:none;z-index:2}.upgrade-chip{padding:6px 10px;border-radius:999px;background:#10131cce;border:1px solid #ffffff35;color:#fff4e9;font:800 10px Heebo;box-shadow:0 4px 16px #0006;white-space:nowrap}.upgrade-chip.active{border-color:#ffe09a;color:#ffe5a8;box-shadow:0 0 18px #ffd36a55}.toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);opacity:0;pointer-events:none;padding:9px 16px;border-radius:999px;background:#17131ee8;border:1px solid #ffffff45;color:#fff4e9;font:900 13px Heebo;box-shadow:0 8px 28px #0008;transition:opacity .18s,transform .18s;z-index:5;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}.boss-hud{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);width:min(260px,65%);display:none;pointer-events:none;z-index:2}.boss-hud.show{display:block}.boss-title{font:900 9px Heebo;letter-spacing:.12em;color:#d9ff8d;text-align:center;text-shadow:0 2px 4px #000;margin-bottom:4px}.boss-track{height:7px;background:#111a;border:1px solid #ffffff55;border-radius:99px;overflow:hidden}.boss-fill{height:100%;width:100%;background:linear-gradient(90deg,#a8e34e,#50c86e);border-radius:99px;transition:width .2s}@media(max-width:620px){.upgrade-hud{bottom:9px;gap:5px}.upgrade-chip{font-size:9px;padding:5px 8px}.boss-hud{bottom:45px}}
 </style></head><body><main class="app">
@@ -195,6 +219,7 @@ window.addEventListener('keydown',e=>{if(['ArrowRight','d',' ' ,'ArrowUp','Arrow
 window.addEventListener('keyup',e=>{if(e.key==='ArrowRight'||e.key==='d')input.run=false;if(e.key==='ArrowLeft'||e.key==='a')input.brake=false});window.addEventListener('blur',()=>{input.run=input.brake=false});document.addEventListener('visibilitychange',()=>{if(document.hidden){input.run=input.brake=false;if(active&&!paused){paused=true;cancelAnimationFrame(raf);$('pause').textContent='▶ המשך'}}});document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('start').onclick=start;$('restart').onclick=start;$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused){cancelAnimationFrame(raf);input.run=input.brake=false}else{last=performance.now();raf=requestAnimationFrame(loop)}};
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='♫ צליל: '+(soundOn?'פעיל':'כבוי');if(soundOn){audioInit();sfx('start')}};
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 new ResizeObserver(resize).observe(stage);reset();resize();
 let touchStartY=0;stage.addEventListener('touchstart',e=>{touchStartY=e.touches[0]?.clientY||0},{passive:true});stage.addEventListener('touchend',e=>{const endY=e.changedTouches[0]?.clientY||touchStartY;if(touchStartY-endY>24)jump()},{passive:true});
 })();
