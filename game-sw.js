@@ -1,4 +1,4 @@
-const CACHE='milka-run-game-v13';
+const CACHE='milka-run-game-v14';
 const CORE=[
  './game.html','./game-manifest.webmanifest','./assets/milka-app-icon.svg',
  './assets/milka-run-atlas.png','./assets/pamplona-bull.png','./assets/pamplona-street.png',
