@@ -8,7 +8,6 @@
   "start_url": "./game.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#090b12",
   "theme_color": "#101b2a",
   "icons": [
