@@ -1,0 +1,22 @@
+{
+  "id": "./game.html",
+  "name": "Milka Run — Pamplona",
+  "short_name": "Milka Run",
+  "description": "Run, jump and collect treats with Milka.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./game.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b12",
+  "theme_color": "#101b2a",
+  "icons": [
+    {
+      "src": "./assets/milka-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
