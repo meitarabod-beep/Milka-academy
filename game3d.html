@@ -47,8 +47,8 @@ function makeBuilding(x,z,scale=1,seed=0){
  box(g,4.3,7.2,2.8,facade,0,3.6,0);box(g,4.55,.22,3.02,roof,0,7.25,0);box(g,4.42,.16,2.95,trim,0,.18,0);
  for(let floor=0;floor<3;floor++)for(let col=0;col<3;col++){
   const xx=-1.35+col*1.35, yy=1.45+floor*1.72;
-  box(g,.76,1.02,.09,trim,xx,yy,.+1.43);
-  box(g,.57,.78,.06,glass,xx,yy,.+1.49);
+  box(g,.76,1.02,.09,trim,xx,yy,1.43);
+  box(g,.57,.78,.06,glass,xx,yy,1.49);
   box(g,.83,.1,.2,sill,xx,yy-.52,1.5);
   box(g,.08,1.04,.13,sill,xx-.39,yy,1.5);box(g,.08,1.04,.13,sill,xx+.39,yy,1.5);
   box(g,.7,.07,.17,trim,xx,yy,1.56);
