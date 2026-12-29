@@ -82,7 +82,6 @@ const loadTasks=[
  texture(assetBase+'pamplona-bull.png').then(t=>assets.bull=t),
  texture(assetBase+'milka-obstacles/milka_assets/barrel.png').then(t=>assets.barrel=t),
  texture(assetBase+'milka-obstacles/milka_assets/crate-stack.png').then(t=>assets.crate=t),
- texture(assetBase+'pamplona-street.png').then(t=>assets.street=t)
 ];
 const spriteMat=(t)=>new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.04,side:THREE.DoubleSide,depthWrite:false});
 function makeSprite(t,w,h,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),spriteMat(t));m.position.set(x,y,z);m.castShadow=false;scene.add(m);return m}
@@ -105,29 +104,27 @@ document.querySelector('#right').addEventListener('pointerdown',e=>{e.preventDef
 document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 document.querySelector('#brake').addEventListener('pointerdown',e=>{e.preventDefault();braking=true});
 for(const ev of ['pointerup','pointercancel','pointerleave'])document.querySelector('#brake').addEventListener(ev,()=>braking=false);
-document.querySelector('#startBtn').addEventListener('click',()=>{if(over)reset();playing=true;over=false;document.querySelector('#overlay').style.display='none';toast('מילקה יצאה לדרך!')});
+document.querySelector('#startBtn').disabled=true;document.querySelector('#startBtn').addEventListener('click',()=>{if(!ready)return;if(over)reset();playing=true;over=false;document.querySelector('#overlay').style.display='none';toast('מילקה יצאה לדרך!')});
 let touchX=null;viewport.addEventListener('touchstart',e=>{if(e.target.closest('button')||!playing)return;touchX=e.touches[0].clientX},{passive:true});viewport.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>28)setLane(dx>0?1:-1);touchX=null},{passive:true});
 window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')setLane(-1);if(e.key==='ArrowRight'||e.key==='d')setLane(1);if(e.key===' '||e.key==='ArrowUp')jump()});
 function gameOver(){playing=false;over=true;document.querySelector('#overlay').style.display='flex';document.querySelector('#start h1').textContent='מילקה צריכה הפסקה';document.querySelector('#start p').textContent='ניקוד: '+Math.floor(score)+' · המרחק: '+Math.floor(distance)+' מטר';document.querySelector('#startBtn').textContent='לריצה נוספת'}
 function hit(){if(invuln>0)return;lives--;invuln=1.35;toast('אופס! מילקה נפגעה');if(lives<=0)gameOver();updateHUD()}
 function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(viewport);resize();
 let ready=false;
-Promise.all(loadTasks).then(()=>{ready=true;milka=makeSprite(assets.milka,3.35,3.2,0,1.6,4.8);milka.position.y=1.62;bull=makeSprite(assets.bull,4.5,3.2,0,1.6,10.5);bullGroup.add(bull);bull.position.set(0,1.6,10.5);toast('הדמויות נטענו')}).catch(err=>{console.error('Asset loading failed',err);toast('שגיאה בטעינת נכסי המשחק')});
+Promise.all(loadTasks).then(()=>{ready=true;document.querySelector('#startBtn').disabled=false;milka=makeSprite(assets.milka,3.35,3.2,0,1.6,4.8);milka.position.y=1.62;bull=makeSprite(assets.bull,4.5,3.2,0,1.6,10.5);bullGroup.add(bull);bull.position.set(0,1.6,10.5);toast('הדמויות נטענו')}).catch(err=>{console.error('Asset loading failed',err);document.querySelector('#start h1').textContent='טעינת המשחק נכשלה';document.querySelector('#start p').textContent='לא הצלחנו לטעון את הדמויות והנכסים. נסו לרענן את הדף.';toast('שגיאה בטעינת נכסי המשחק')});
 const clock=new THREE.Clock();
 function animate(){renderer.setAnimationLoop(()=>{
  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
  if(playing&&ready){
-  const pace=braking?9:speed;distance+=pace*dt*.8;score+=pace*dt*2;speed=Math.min(23,15+distance*.012);spawn-=dt;
+  const pace=braking?9:speed;distance+=pace*dt*.8;score+=pace*dt*2;speed=Math.min(23,15+distance*.012);spawn-=dt;world.position.z+=pace*dt;for(const child of world.children){if(child.position.z+world.position.z>16)child.position.z-=140}for(const tile of tiles.children){tile.position.z+=pace*dt;if(tile.position.z>10)tile.position.z-=120}
   if(spawn<=0){spawnObstacle();if(Math.random()<.8)spawnTreat();spawn=Math.max(.72,1.5-distance*.0008)}
   jumpV-=23*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=0;
   runner.position.x=THREE.MathUtils.damp(runner.position.x,lanes[lane],11,dt);runner.position.y=jumpY;
   if(milka){milka.position.x=runner.position.x;milka.position.y=1.62+jumpY;milka.rotation.z=Math.sin(t*13)*.035;milka.scale.y=1+Math.sin(t*15)*.018}
-  if(bull){bull.position.x=THREE.MathUtils.damp(bull.position.x,runner.position.x-.35,1.5,dt);bull.position.z=10.5+Math.sin(t*8)*.12;bull.position.y=1.62+Math.abs(Math.sin(t*10))*.12}
+  if(bull){bull.position.x=THREE.MathUtils.damp(bull.position.x,runner.position.x-.35,1.5,dt);bull.position.z=10.5-Math.min(2.1,distance*.0025)+Math.sin(t*8)*.12;bull.position.y=1.62+Math.abs(Math.sin(t*10))*.12}
   runnerShadow.position.x=runner.position.x;runnerShadow.scale.setScalar(1-jumpY*.035);
   for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];o.z+=pace*dt;if(o.mesh)o.mesh.position.z=o.z;if(o.z>3.7&&!o.hit&&o.lane===lane){o.hit=true;if(jumpY<1.05)hit()}if(o.z>15){if(o.mesh)scene.remove(o.mesh);obstacles.splice(i,1)}}
   for(let i=treats.length-1;i>=0;i--){const q=treats[i];q.z+=pace*dt;q.mesh.position.z=q.z;q.mesh.rotation.y+=dt*2;if(q.z>3.5&&q.lane===lane){score+=100;scene.remove(q.mesh);treats.splice(i,1);toast('+100 נקודות')}else if(q.z>15){scene.remove(q.mesh);treats.splice(i,1)}}
-  // Recycle distant scenery to keep geometry count constant.
-  for(const child of world.children){if(child.position.z>16)child.position.z-=140}
   updateHUD();
  }
  if(milka){milka.visible=!(invuln>0&&Math.floor(t*14)%2===0);if(invuln>0)invuln=Math.max(0,invuln-dt)}
