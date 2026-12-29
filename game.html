@@ -15,7 +15,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .stats{display:flex;gap:6px}.stat{min-width:58px;text-align:center;padding:6px 8px;background:#ffffff0a;border:1px solid #ffffff18;border-radius:12px;backdrop-filter:blur(12px)}.stat b{display:block;font-size:16px;line-height:1.2}.stat span{font-size:9px;color:var(--muted)}
 .top-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:-7px}.action{background:#ffffff0a;border:1px solid #ffffff1c;color:#eee5e1;border-radius:11px;padding:7px 11px;font:700 11px Heebo}
 .stage{width:100%;aspect-ratio:16/9;height:auto;min-height:0;position:relative;overflow:hidden;border-radius:20px;border:1px solid #ffffff30;box-shadow:0 24px 65px #0009,0 0 0 5px #ffffff06,0 0 36px #e66ca322;background:#8ac9d2}
-.stage:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff24,inset 0 -50px 80px #120b1d45}
+.stage:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(#5c493b,#5c493b) left bottom/7.5% 32% no-repeat,linear-gradient(#5c493b,#5c493b) right bottom/7.5% 32% no-repeat;box-shadow:inset 0 0 0 1px #ffffff24,inset 0 -50px 80px #120b1d45}
 canvas{width:100%;height:100%;display:block;touch-action:none;image-rendering:auto}
 .hud{position:absolute;inset:12px 13px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.pill{padding:6px 10px;border-radius:9px;background:#10131cbd;border:1px solid #ffffff35;font-size:10px;font-weight:800;letter-spacing:.02em;text-shadow:0 2px 3px #000;backdrop-filter:blur(9px)}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:linear-gradient(90deg,#080b13b0,#080b137a,#080b13b0);backdrop-filter:blur(3px)}
@@ -208,19 +208,6 @@ function draw(){cx.clearRect(0,0,W,H);cx.save();if(shake>0)cx.translate(rnd(-sha
  for(const v of visibleObstacles){const p=project(v.x);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);obstacle(v.o,p.x);cx.restore()}
  for(const b of treats){const x=b.x-world;if(!b.got&&x>-30&&x<W+30){const p=project(x);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);bone(p.x,b.y);cx.restore()}}
  const finishScreenX=finishX-world;if(finishScreenX>-80&&finishScreenX<W+100){const p=project(finishScreenX);cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);cx.translate(-p.x,-GROUND);drawFinish(p.x);cx.restore()}bull(PLAYER_X-230+(350-bullGap)*.43,GROUND+8);for(const k of krabby){const x=k.x-world;if(!k.got&&x>-35&&x<W+35)drawKrabby(k,x)}for(const st of stars){const x=st.x-world;if(!st.got&&x>-40&&x<W+40)drawStar(st,x)}for(const p of powerups){const x=p.x-world;if(!p.got&&x>-35&&x<W+35)drawPowerup(p,x)}for(const shot of planktonShots){if(shot.x-world>-40&&shot.x-world<W+40)drawShot(shot)}drawPlankton();milka();for(const p of dust){cx.globalAlpha=Math.max(0,Math.min(1,p.life===undefined?1:p.life));ellipse(p.x,p.y,p.r,p.r,p.c);cx.globalAlpha=1}
- // Repaint the entire lower playfield as one continuous stone floor.
- // This removes the original cyan rails regardless of their source layer.
- cx.fillStyle='#5c493b';
- cx.fillRect(0,GROUND+1,W,H-GROUND-1);
- for(let row=0;row<5;row++){
-  const y=GROUND+7+row*29;
-  for(let col=0;col<17;col++){
-   const x=col*41-4+(row%2?20:0);
-   if(x>=W)continue;
-   round(x,y,38,24,3,(row+col)%2?'#a17c5c':'#b18d6a');
-   line(x+4,y+20,x+34,y+20,'#6f513c',1);
-  }
- }
  cx.restore()}
 function drawFinish(x){cx.save();cx.translate(x,0);ellipse(0,GROUND+4,70,12,'#21171066');round(-7,GROUND-245,14,245,3,'#714a30');round(105,GROUND-245,14,245,3,'#714a30');round(-12,GROUND-252,138,13,4,'#d2b184');for(let row=0;row<5;row++)for(let col=0;col<8;col++){cx.fillStyle=(row+col)%2?'#f5ead7':'#242126';cx.fillRect(col*16-8,GROUND-238+row*16,16,16)}path([[0,GROUND-260],[0,GROUND-305],[72,GROUND-305],[72,GROUND-260]],'#b73e43');cx.restore()}
 function jump(){if(active&&!paused&&jumpY===0&&vy===0){vy=1100;for(let i=0;i<5;i++)dust.push({x:PLAYER_X+rnd(-28,28),y:GROUND-5,r:rnd(3,6),c:'#f1d9b5',vx:rnd(-65,65),vy:rnd(-110,-35),life:.42});sfx('jump')}}
