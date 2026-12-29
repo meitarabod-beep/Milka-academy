@@ -145,14 +145,17 @@ function backdrop(){
  path([[0,GROUND],[W,GROUND],[W,H],[0,H]],'#5c493b');
  for(let row=0;row<5;row++)for(let i=0;i<14;i++){const x=((i*58-world*(.72+row*.08)+row*27)%760+760)%760-60,y=GROUND+10+row*28;round(x,y,53,23,3,(i+row)%2?'#a17c5c':'#b18d6a');line(x+4,y+19,x+47,y+19,'#6f513c',1)}
  // Replace the distracting cyan side strips with matching warm stone edging.
- for(const side of [0,W-38]){
-  round(side,GROUND+5,38,H-GROUND-5,5,'#514035');
+ // Fully cover both former cyan edge rails with the same stone paving.
+ for(const side of [0,W-64]){
+  cx.fillStyle='#5c493b';cx.fillRect(side,GROUND+3,64,H-GROUND-3);
   for(let row=0;row<5;row++){
-   const y=GROUND+11+row*28;
-   round(side+4,y,30,21,4,row%2?'#987452':'#ad8964');
-   line(side+7,y+17,side+31,y+17,'#674a36',1.5);
+   const y=GROUND+10+row*28;
+   for(let col=0;col<2;col++){
+    const x=side+4+col*30;
+    round(x,y,27,23,3,(row+col)%2?'#a17c5c':'#b18d6a');
+    line(x+3,y+19,x+23,y+19,'#6f513c',1);
+   }
   }
-  line(side+2,GROUND+7,side+2,H-5,'#d0ad82',2);
  }
  cx.fillStyle='#2d241f88';cx.fillRect(0,GROUND-2,W,12);
  const shade=cx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#081a2810');shade.addColorStop(.62,'#28140b12');shade.addColorStop(1,'#28140b55');cx.fillStyle=shade;cx.fillRect(0,0,W,H);
