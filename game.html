@@ -100,9 +100,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
  sprite('milka',a.dog,'dog',3.55,2.65,dogX,groundY+1.2,dogZ,true,a.frame);shadow('milka',dogX,dogZ,1.65);
  if(a.bull){const bx=mapX(a.bull.x-300),bz=mapZ(Math.max(0,300-a.bull.x));sprite('bull',a.bullImg,'bull',5.1,3.0,bx,1.55,bz);shadow('bull',bx,bz,2.2)}
  for(const o of a.obstacles){const x=o.x-a.world;if(x< -100||x>950)continue;const art=a.obstacleImages[a.obstacleKey[o.type]],im=art;if(im&&im.complete&&im.naturalWidth){const z=mapZ(x-300),sx=mapX(x-300);sprite('ob'+o.id,im,'ob'+o.id,Math.max(1.8,(a.obstacleArt[a.obstacleKey[o.type]]?.w||150)*.018),Math.max(1.7,(a.obstacleArt[a.obstacleKey[o.type]]?.h||160)*.018),sx,1.25,z);shadow('ob'+o.id,sx,z,1.05)}}
- for(const b of a.treats){if(b.got)continue;const x=b.x-a.world-300;if(x< -100||x>950)continue;const sx=mapX(x),z=mapZ(x);sprite('bone'+b.id,a.boneImg,'bone',.75,.42,sx,Math.max(.35,(b.y-520)*.018),z); }
- for(const st of a.stars){if(st.got)continue;const x=st.x-a.world-300;if(x< -100||x>950)continue;const sx=mapX(x),z=mapZ(x);sprite('star'+st.id,a.starImg,'star',.95,.95,sx,Math.max(.6,(st.y-520)*.018),z)}
- for(const p of a.powerups){if(p.got)continue;const x=p.x-a.world-300;if(x< -100||x>950)continue;const sx=mapX(x),z=mapZ(x);sprite('pow'+p.id,a.powerImg,'pow',.85,.85,sx,Math.max(.6,(p.y-520)*.018),z)}
+ for(const b of a.treats){if(b.got)continue;const x=b.x-a.world-300;if(x< -100||x>950)continue;const sx=mapX(x),z=mapZ(x);sprite('bone'+b.id,a.boneImg,'bone',.75,.42,sx,Math.max(.35,(690-b.y)*.018),z); }
+ for(const st of a.stars){if(st.got)continue;const x=st.x-a.world-300;if(x< -100||x>950)continue;const sx=mapX(x),z=mapZ(x);sprite('star'+st.id,a.starImg,'star',.95,.95,sx,Math.max(.6,(690-st.y)*.018),z)}
+ for(const p of a.powerups){if(p.got)continue;const x=p.x-a.world-300;if(x< -100||x>950)continue;const sx=mapX(x),z=mapZ(x);sprite('pow'+p.id,a.powerImg,'pow',.85,.85,sx,Math.max(.6,(690-p.y)*.018),z)}
  }
  function texture(kind){
   const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
