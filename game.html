@@ -107,7 +107,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
   scene=new T.Scene();scene.background=new T.Color('#9eabb0');scene.fog=new T.FogExp2('#9eabb0',.012);
   camera=new T.PerspectiveCamera(53,1,.1,180);camera.position.set(0,7.6,14);camera.lookAt(0,4,-25);
   renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   scene.add(new T.HemisphereLight('#dbe9f2','#4a3024',2));
   const sun=new T.DirectionalLight('#ffe0b1',3.2);sun.position.set(-12,22,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-20;sun.shadow.bias=-.00025;scene.add(sun);
   const fill=new T.DirectionalLight('#9abbd5',.75);fill.position.set(12,8,-25);scene.add(fill);
@@ -140,13 +140,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
   const bunting=new T.Group();scene.add(bunting);bunting.position.z=-13;
   for(let row=0;row<5;row++){const z=-row*9;const cable=new T.Mesh(new T.CylinderGeometry(.025,.025,17,5),metal);cable.rotation.z=Math.PI/2;cable.position.set(0,10.2,z);bunting.add(cable);
    for(let n=0;n<17;n++){const flag=new T.Mesh(new T.ConeGeometry(.22,.72,3),new T.MeshStandardMaterial({color:['#b7433d','#eee0c7','#d9a64c'][n%3],side:T.DoubleSide}));flag.rotation.z=Math.PI;flag.position.set(-7.6+n*.95,9.7-Math.sin(n/16*Math.PI)*.5,z);bunting.add(flag);flags.push(flag)}}
-  window.__milkaBunting=bunting;ready=true;resize();animate();
+  window.__milkaBunting=bunting;ready=true;resize();render(0);
  }
- function resize(){if(!renderer||!camera)return;const r=host.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
- function animate(){if(!ready)return;requestAnimationFrame(animate);const t=performance.now()*.001;camera.position.x=Math.sin(t*.22)*.16;camera.position.y=7.6+Math.sin(t*.4)*.06;camera.lookAt(Math.sin(t*.18)*.1,4,-25);lanterns.forEach((l,i)=>l.material.emissiveIntensity=.8+.5*Math.sin(t*2+i));flags.forEach((f,i)=>f.rotation.z=Math.sin(t*2.1+i*.6)*.09);renderer.render(scene,camera)}
- function update(dt,running,pace,stageIndex){if(!ready)return;if(stageIndex!==lastStage){lastStage=stageIndex;scene.fog.color.set(stageIndex>=3?'#25313a':'#9eabb0');scene.background.set(stageIndex>=3?'#25313a':'#9eabb0');scene.fog.density=stageIndex>=3?.021:.012}if(running)for(const g of movers){g.position.z+=dt*pace*4;if(g.position.z>18)g.position.z-=76}if(running&&window.__milkaBunting){window.__milkaBunting.position.z+=dt*pace*1.1;if(window.__milkaBunting.position.z>0)window.__milkaBunting.position.z=-13}}
+ function resize(){if(!renderer||!camera)return;const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(Math.max(1,Math.floor(r.width)),Math.max(1,Math.floor(r.height)),false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();render(0)}
+ function render(t){if(!ready||!renderer||!camera)return;camera.position.x=Math.sin(t*.22)*.10;camera.position.y=7.6+Math.sin(t*.4)*.035;camera.lookAt(Math.sin(t*.18)*.06,4,-25);lanterns.forEach((l,i)=>{l.material.emissiveIntensity=.8+.28*Math.sin(t*2+i)});flags.forEach((f,i)=>f.rotation.z=Math.sin(t*2.1+i*.6)*.065);renderer.render(scene,camera)}
+ function update(dt,running,pace,stageIndex){if(!ready)return;const t=performance.now()*.001;if(stageIndex!==lastStage){lastStage=stageIndex;scene.fog.color.set(stageIndex>=3?'#25313a':'#9eabb0');scene.background.set(stageIndex>=3?'#25313a':'#9eabb0');scene.fog.density=stageIndex>=3?.021:.012}if(running){for(const g of movers){g.position.z+=dt*pace*4;if(g.position.z>18)g.position.z-=76}if(window.__milkaBunting){window.__milkaBunting.position.z+=dt*pace*1.1;if(window.__milkaBunting.position.z>0)window.__milkaBunting.position.z=-13}}render(t)}
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;canvas.style.display='none';window.MilkaWorld3D=null;console.warn('3D context lost; classic renderer enabled')},{passive:false});
  try{build();window.addEventListener('resize',resize,{passive:true});window.MilkaWorld3D={update}}
- catch(e){console.warn('3D renderer fallback',e);canvas.style.display='none'}
+ catch(e){console.warn('3D renderer fallback',e);canvas.style.display='none';window.MilkaWorld3D=null}
 })();
 </script>
 <script>
