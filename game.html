@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101b2a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Milka Run"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/milka-app-icon.svg" type="image/svg+xml"><title>Milka Run — Pamplona</title>
+<meta name="theme-color" content="#101b2a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Milka Run"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="./game-manifest.webmanifest"><link rel="icon" href="./assets/milka-app-icon.svg" type="image/svg+xml"><title>Milka Run — Pamplona</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap');
 :root{--ink:#fff8ef;--muted:#b9b3ae;--pink:#ff83c5;--gold:#f5c77d;--panel:#171a25;--line:#ffffff20}
@@ -219,7 +219,7 @@ window.addEventListener('keydown',e=>{if(['ArrowRight','d',' ' ,'ArrowUp','Arrow
 window.addEventListener('keyup',e=>{if(e.key==='ArrowRight'||e.key==='d')input.run=false;if(e.key==='ArrowLeft'||e.key==='a')input.brake=false});window.addEventListener('blur',()=>{input.run=input.brake=false});document.addEventListener('visibilitychange',()=>{if(document.hidden){input.run=input.brake=false;if(active&&!paused){paused=true;cancelAnimationFrame(raf);$('pause').textContent='▶ המשך'}}});document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
 $('start').onclick=start;$('restart').onclick=start;$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'Ⅱ השהיה';if(paused){cancelAnimationFrame(raf);input.run=input.brake=false}else{last=performance.now();raf=requestAnimationFrame(loop)}};
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='♫ צליל: '+(soundOn?'פעיל':'כבוי');if(soundOn){audioInit();sfx('start')}};
-if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./game-sw.js').catch(()=>{}))}
 new ResizeObserver(resize).observe(stage);reset();resize();
 let touchStartY=0;stage.addEventListener('touchstart',e=>{touchStartY=e.touches[0]?.clientY||0},{passive:true});stage.addEventListener('touchend',e=>{const endY=e.changedTouches[0]?.clientY||touchStartY;if(touchStartY-endY>24)jump()},{passive:true});
 })();
