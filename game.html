@@ -142,8 +142,30 @@ function backdrop(){
  else{const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#79aebd');sky.addColorStop(.62,'#c9b99c');sky.addColorStop(1,'#8c6549');cx.fillStyle=sky;cx.fillRect(0,0,W,H)}
  facade('left',0);facade('right',1);drawStageDecor();
  for(let strand=0;strand<3;strand++){const y=82+strand*53;line(0,y,W,y+Math.sin(time+strand)*8,'#5b4036',2);for(let k=0;k<15;k++){const x=k*86-((world*.22)%86),yy=y+Math.sin(x*.01+time)*8;path([[x,yy],[x+17,yy+3],[x+9,yy+27]],k%3===0?'#b93f3b':k%3===1?'#f0e3cc':'#d7a34e')}}
- path([[0,GROUND],[W,GROUND],[W,H],[0,H]],'#5c493b');
- for(let row=0;row<5;row++)for(let i=0;i<14;i++){const x=((i*58-world*(.72+row*.08)+row*27)%760+760)%760-60,y=GROUND+10+row*28;round(x,y,53,23,3,(i+row)%2?'#a17c5c':'#b18d6a');line(x+4,y+19,x+47,y+19,'#6f513c',1)}
+ // Deep, perspective stone roadway with warm reflected light.
+ const road=cx.createLinearGradient(0,GROUND-8,0,H);
+ road.addColorStop(0,'#665044');road.addColorStop(.22,'#80624c');road.addColorStop(.62,'#594438');road.addColorStop(1,'#342a29');
+ path([[0,GROUND-4],[W,GROUND-4],[W,H],[0,H]],road);
+ // Curbs and worn edge stones
+ path([[0,GROUND-5],[W,GROUND-5],[W,GROUND+17],[0,GROUND+17]],'#302b29');
+ line(0,GROUND+1,W,GROUND+1,'#c7a27b88',3);
+ // Perspective joints converge toward the street vanishing point.
+ const vanX=W*.5,vanY=GROUND-3;
+ for(let i=0;i<=12;i++){const bx=i*W/12;line(vanX+(bx-vanX)*.12,vanY,bx,H,'#2c252477',1.4)}
+ for(let row=0;row<9;row++){
+   const t=(row+1)/9, y=vanY+Math.pow(t,1.72)*(H-vanY), nextT=(row+2)/9, y2=vanY+Math.pow(nextT,1.72)*(H-vanY);
+   const offset=((world*(.34+row*.13))%(74+row*8));
+   for(let col=-1;col<13;col++){
+     const x=col*(W/11)-offset+(row%2)*(W/22), width=(W/11)*(0.22+t*.78), height=Math.max(4,(y2-y)*.72);
+     round(x,y,width,height,Math.min(5,1+t*3),((row+col)%2===0)?'#b18b68':'#947257');
+     line(x+width*.12,y+height*.78,x+width*.83,y+height*.78,'#d2ad83'+(t>.55?'55':'22'),Math.max(1,t*1.5));
+   }
+ }
+ // Soft lantern reflections and a subtle damp-stone sheen.
+ const sheen=cx.createLinearGradient(0,GROUND,0,H);
+ sheen.addColorStop(0,'#f4c58b22');sheen.addColorStop(.42,'#e9bd8a0c');sheen.addColorStop(1,'#0c101b33');
+ cx.fillStyle=sheen;cx.fillRect(0,GROUND,W,H-GROUND);
+ for(let i=0;i<7;i++){const x=((i*137-world*.22)%900+900)%900-100,y=GROUND+38+i*16;cx.globalAlpha=.08;ellipse(x,y,34+i*4,2+i*.25,'#ffe1b0');cx.globalAlpha=1}
  cx.fillStyle='#2d241f88';cx.fillRect(0,GROUND-2,W,12);
  const shade=cx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#081a2810');shade.addColorStop(.62,'#28140b12');shade.addColorStop(1,'#28140b55');cx.fillStyle=shade;cx.fillRect(0,0,W,H);
  for(let i=0;i<42;i++){const x=((i*79-world*.34+time*8)%1250+1250)%1250,y=35+(i*43)%420+Math.sin(time*2+i)*5;cx.save();cx.translate(x,y);cx.rotate(time*.7+i);cx.fillStyle=i%2?'#f2c66e':'#d84c52';cx.fillRect(-3,-5,6,10);cx.restore()}
