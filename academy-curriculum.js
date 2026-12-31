@@ -39,7 +39,18 @@ function saveProgress(next){const d=academyModuleData();d[storageKey]=next;modul
 function esc2(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function firstOpen(p){const i=C.findIndex((_,n)=>!p[n]);return i<0?C.length-1:i}
 function lessonIllustration(l,i){
- const featured={0:'./assets/milka-photo-01.webp',8:'./assets/milka-photo-02.webp',16:'./assets/milka-photo-03.webp'};
+ const featured={
+  0:'./assets/academy-lesson-01.webp',
+  1:'./assets/academy-lesson-02.webp',
+  2:'./assets/academy-lesson-03.webp',
+  3:'./assets/academy-lesson-04.webp',
+  4:'./assets/academy-lesson-05.webp',
+  5:'./assets/academy-lesson-06.webp',
+  6:'./assets/academy-lesson-07.webp',
+  7:'./assets/academy-lesson-08.webp',
+  8:'./assets/academy-lesson-09.webp',
+  9:'./assets/academy-lesson-10.webp'
+ };
  if(featured[i])return '<img class="academy-milka-photo" src="'+featured[i]+'" alt="מילקה — '+esc2(l.title)+'" loading="lazy">';
  const col=i%6,row=Math.floor(i/6);
  const x=col*20,y=row*(100/3);
