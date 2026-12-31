@@ -32,8 +32,9 @@ const levelNames={1:'התחלה בטוחה בבית',2:'תקשורת והרגל�
 const levelColors=['#f5f2d2','#eaf1df','#dceaf2','#e3e1f5','#f2e7dd','#f5e8ed'];
 const storageKey='academyProgressV2';
 let questionIndex=0,quizScore=0,practiceDone=0,timerSeconds=180,timerId=null,timerOn=false;
-function progress(){const d=moduleData();return d[storageKey]||{}}
-function saveProgress(next){const d=moduleData();d[storageKey]=next;moduleSave(d)}
+function academyModuleData(){const raw=moduleData();return raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{}}
+function progress(){const d=academyModuleData();return d[storageKey]||{}}
+function saveProgress(next){const d=academyModuleData();d[storageKey]=next;moduleSave(d)}
 function esc2(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function firstOpen(p){const i=C.findIndex((_,n)=>!p[n]);return i<0?C.length-1:i}
 function renderLessons(){
