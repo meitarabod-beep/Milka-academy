@@ -171,7 +171,8 @@ async function milkaLogin(){
   const {error}=await milkaDb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
   if(error){milkaAuthMessage(/rate limit|email rate/i.test(error.message)?'שירות המייל הגביל זמנית שליחת קישורים. יש להמתין לפני ניסיון נוסף.':'לא ניתן לשלוח קישור: '+error.message);return}
   milkaAuthMessage('שלחנו קישור התחברות אל '+email+'. פתחו אותו באותו דפדפן שבו פתחתם את Milka Academy כדי להשלים את ההתחברות.');
- }finally{milkaLoginBusy=false;if(btn){btn.disabled=false;btn.textContent='שליחת קישור התחברות למייל'}}
+ }catch(error){console.error('Milka login failed:',error);milkaAuthMessage('שגיאת התחברות: '+(error&&error.message?error.message:'לא ניתן להשלים את הבקשה. נסו שוב.'))}
+ finally{milkaLoginBusy=false;if(btn){btn.disabled=false;btn.textContent='שליחת קישור התחברות למייל'}}
 }
 async function milkaLogout(){milkaReady=false;if(milkaChannel){await milkaDb.removeChannel(milkaChannel);milkaChannel=null}await milkaDb.auth.signOut();milkaStatus(null)}
 async function milkaSaveTasks(value){
