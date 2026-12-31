@@ -39,10 +39,9 @@ function saveProgress(next){const d=academyModuleData();d[storageKey]=next;modul
 function esc2(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function firstOpen(p){const i=C.findIndex((_,n)=>!p[n]);return i<0?C.length-1:i}
 function lessonIllustration(l,i){
- const bg=['#f5e8dc','#e6f0df','#e0edf5','#ece7f6','#f5e9dd','#e9f1e4'][l.level-1]||'#f5e8dc';
- const accent=['#d9b76a','#82b58a','#83b6d4','#a39ce0','#d7a789','#d39aaa'][l.level-1]||'#d9b76a';
- const prop=String(l.icon||'🐾').replace(/[<>&"']/g,'');
- return '<svg viewBox="0 0 140 140" role="img" aria-label="איור '+esc2(l.title)+'" xmlns="http://www.w3.org/2000/svg"><circle cx="70" cy="70" r="66" fill="'+bg+'"/><circle cx="70" cy="70" r="58" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><ellipse cx="68" cy="116" rx="34" ry="6" fill="#8b776d" opacity=".14"/><path d="M39 83 Q28 74 34 56 Q38 43 50 47 Q58 31 76 38 Q93 31 103 48 Q116 51 112 72 Q111 91 96 96 L94 110 Q90 118 81 112 L79 97 L59 97 L55 112 Q48 118 42 110Z" fill="#817a75" stroke="#6c625d" stroke-width="2"/><path d="M42 53 Q26 41 28 66 Q29 83 44 84 L53 65Z" fill="#a98b7b"/><path d="M99 53 Q117 40 117 65 Q116 82 101 84 L91 65Z" fill="#a98b7b"/><ellipse cx="59" cy="66" rx="4" ry="5" fill="#fff"/><ellipse cx="84" cy="66" rx="4" ry="5" fill="#fff"/><circle cx="60" cy="67" r="2" fill="#332b29"/><circle cx="83" cy="67" r="2" fill="#332b29"/><ellipse cx="71" cy="78" rx="9" ry="6" fill="#eee2d8"/><path d="M68 77 Q71 73 74 77" fill="none" stroke="#4b3a37" stroke-width="2" stroke-linecap="round"/><path d="M48 88 Q70 96 94 87" fill="none" stroke="'+accent+'" stroke-width="7" stroke-linecap="round"/><circle cx="104" cy="38" r="24" fill="#fff" opacity=".96"/><circle cx="104" cy="38" r="20" fill="'+accent+'"/><text x="104" y="46" text-anchor="middle" font-size="22">'+prop+'</text><path d="M44 111 Q32 120 27 108" fill="none" stroke="#817a75" stroke-width="7" stroke-linecap="round"/></svg>';
+ const col=i%6,row=Math.floor(i/6);
+ const x=col*20,y=row*(100/3);
+ return '<span class="academy-milka-sprite" role="img" aria-label="מילקה: '+esc2(l.title)+'" style="background-position:'+x+'% '+y+'%"></span>';
 }
 function renderLessons(){
  const p=progress(),done=C.filter((_,i)=>p[i]).length,active=firstOpen(p),pct=Math.round(done/C.length*100);
@@ -109,7 +108,9 @@ const style=document.createElement('style');style.textContent=`
 .academy-route-node{position:absolute;z-index:1;width:50%;height:158px;display:flex;align-items:center;flex-direction:column;text-align:center;gap:6px;color:#665b59}
 .academy-route-node:nth-child(1){top:0;right:0}.academy-route-node:nth-child(2){top:170px;left:0}.academy-route-node:nth-child(3){top:340px;right:0}.academy-route-node:nth-child(4){top:510px;left:0}
 .academy-route-button{position:relative;width:124px;height:124px;border:7px solid #fff;border-radius:50%;background:#f1e7df;display:grid;place-items:center;box-shadow:0 4px 0 #d6c9bf;cursor:pointer}
-.academy-route-art{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}.academy-route-art svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #6b4e3b20)}.academy-route-status{position:absolute;right:-7px;top:-7px;width:37px;height:37px;display:grid;place-items:center;border:4px solid white;border-radius:50%;background:#f3a34f;color:white;font-size:17px}
+.academy-route-art{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#f1e7df}
+.academy-milka-sprite{display:block;width:100%;height:100%;background-image:url('./assets/milka-atlas.webp');background-repeat:no-repeat;background-size:600% 400%;border-radius:50%;filter:drop-shadow(0 2px 2px #6b4e3b20)}
+.academy-detail-icon .academy-milka-sprite{width:68px;height:68px;background-size:600% 400%;}.academy-route-status{position:absolute;right:-7px;top:-7px;width:37px;height:37px;display:grid;place-items:center;border:4px solid white;border-radius:50%;background:#f3a34f;color:white;font-size:17px}
 .academy-route-node.is-current .academy-route-button{outline:4px solid #e6c66e;outline-offset:3px;transform:scale(1.05)}.academy-route-node.is-done .academy-route-status{background:#59ad54}.academy-route-node.is-locked{opacity:.58}.academy-route-button:disabled{cursor:not-allowed}
 .academy-route-node strong{font-size:14px;max-width:180px;line-height:1.35}.academy-route-node small{font-size:11px;color:#91837c}
 .academy-map-end{max-width:560px;margin:22px auto 0;padding:14px;border-radius:18px;background:#fff9f5;color:#896f68;text-align:center;font-size:13px}
