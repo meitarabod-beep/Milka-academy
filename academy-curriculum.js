@@ -66,7 +66,7 @@ function openAcademyLesson(i){
 function closeAcademyLesson(){clearInterval(timerId);clearInterval(academyTick);document.getElementById('lessonModal').classList.remove('open');document.body.style.overflow='';renderLessons()}
 function drawAcademyLesson(){
  const l=C[academyLesson],root=document.getElementById('lessonModal');
- root.innerHTML='<div class="lesson-sheet"><div class="academy-detail-head"><div class="academy-detail-icon">'+l.icon+'</div><div><span class="tag">רמה '+l.level+' · שיעור '+(academyLesson+1)+' מתוך 24</span><h2>'+l.title+'</h2></div><button class="primary" onclick="closeAcademyLesson()">✕</button></div><div class="academy-stepbar">'+[0,1,2,3].map(i=>'<span class="'+(i<=academyStage?'active':'')+'"></span>').join('')+'</div><div id="academyStageBody"></div></div>';
+ root.innerHTML='<div class="lesson-sheet"><div class="academy-detail-head"><div class="academy-detail-icon">'+lessonIllustration(l,academyLesson)+'</div><div><span class="tag">רמה '+l.level+' · שיעור '+(academyLesson+1)+' מתוך 24</span><h2>'+l.title+'</h2></div><button class="primary" onclick="closeAcademyLesson()">✕</button></div><div class="academy-stepbar">'+[0,1,2,3].map(i=>'<span class="'+(i<=academyStage?'active':'')+'"></span>').join('')+'</div><div id="academyStageBody"></div></div>';
  drawAcademyStage();
 }
 function drawAcademyStage(){
