@@ -39,6 +39,8 @@ function saveProgress(next){const d=academyModuleData();d[storageKey]=next;modul
 function esc2(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function firstOpen(p){const i=C.findIndex((_,n)=>!p[n]);return i<0?C.length-1:i}
 function lessonIllustration(l,i){
+ const featured={0:'./assets/milka-photo-01.webp',8:'./assets/milka-photo-02.webp',16:'./assets/milka-photo-03.webp'};
+ if(featured[i])return '<img class="academy-milka-photo" src="'+featured[i]+'" alt="מילקה — '+esc2(l.title)+'" loading="lazy">';
  const col=i%6,row=Math.floor(i/6);
  const x=col*20,y=row*(100/3);
  return '<span class="academy-milka-sprite" role="img" aria-label="מילקה: '+esc2(l.title)+'" style="background-position:'+x+'% '+y+'%"></span>';
@@ -109,6 +111,7 @@ const style=document.createElement('style');style.textContent=`
 .academy-route-node:nth-child(1){top:0;right:0}.academy-route-node:nth-child(2){top:170px;left:0}.academy-route-node:nth-child(3){top:340px;right:0}.academy-route-node:nth-child(4){top:510px;left:0}
 .academy-route-button{position:relative;width:124px;height:124px;border:7px solid #fff;border-radius:50%;background:#f1e7df;display:grid;place-items:center;box-shadow:0 4px 0 #d6c9bf;cursor:pointer}
 .academy-route-art{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#f1e7df}
+.academy-milka-photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;filter:drop-shadow(0 2px 2px #6b4e3b20)}
 .academy-milka-sprite{display:block;width:100%;height:100%;background-image:url('./assets/milka-atlas.webp');background-repeat:no-repeat;background-size:600% 400%;border-radius:50%;filter:drop-shadow(0 2px 2px #6b4e3b20)}
 .academy-detail-icon .academy-milka-sprite{width:68px;height:68px;background-size:600% 400%;}.academy-route-status{position:absolute;right:-7px;top:-7px;width:37px;height:37px;display:grid;place-items:center;border:4px solid white;border-radius:50%;background:#f3a34f;color:white;font-size:17px}
 .academy-route-node.is-current .academy-route-button{outline:4px solid #e6c66e;outline-offset:3px;transform:scale(1.05)}.academy-route-node.is-done .academy-route-status{background:#59ad54}.academy-route-node.is-locked{opacity:.58}.academy-route-button:disabled{cursor:not-allowed}
